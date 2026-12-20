@@ -267,6 +267,26 @@
       cursor: pointer;
       box-shadow: 0 0 12px var(--accent-1);
     }
+    /* Dual Mode Content Visibility */
+    html[data-mode="daily"] .only-outer { display: none !important; }
+    html[data-mode="outer"] .only-daily { display: none !important; }
+
+    /* Secret 03: 5-Click Shatter Easter Egg */
+    @keyframes crackShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+      40% { transform: translate(4px, -2px) rotate(0.6deg); }
+      60% { transform: translate(-3px, -1px) rotate(-0.4deg); }
+      80% { transform: translate(3px, 1px) rotate(0.4deg); }
+    }
+    .crack-shake { animation: crackShake 0.28s ease; }
+
+    /* Outer Mode Redacted Glitch Accent */
+    html[data-mode="outer"] .redacted-cover {
+      border-color: rgba(244, 63, 94, 0.65) !important;
+      background: rgba(15, 5, 12, 0.96) !important;
+      box-shadow: inset 0 0 24px rgba(244, 63, 94, 0.22);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -384,7 +404,8 @@
         <a href="#zones" class="transition hover:text-white">② 구역·계층(13)</a>
         <a href="#characters" class="transition hover:text-white">③ 16인·생태계</a>
         <a href="#weapons" class="transition hover:text-white">④ 무기 도감(47)</a>
-        <a href="#secrets" class="transition hover:text-white">⑤ 기밀·자캐</a>
+        <a href="#secrets" class="transition hover:text-white">⑤ 기밀 아카이브</a>
+        <a href="#oc-guide" class="transition hover:text-white">⑥ 자캐 치트시트</a>
       </nav>
 
       <!-- Right Controls: Dual Toggle + Eden CTA + Replay -->
@@ -420,7 +441,8 @@
       <a href="#zones" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">② 구역(13)</a>
       <a href="#characters" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">③ 16인·생태계</a>
       <a href="#weapons" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">④ 무기(47)</a>
-      <a href="#secrets" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">⑤ 기밀·자캐</a>
+      <a href="#secrets" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">⑤ 기밀</a>
+      <a href="#oc-guide" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">⑥ 자캐</a>
     </div>
   </header>
 
@@ -475,65 +497,203 @@
     <!-- ======================================================================
          SECTION ①: 세계관 & 차원탑 (#world)
          ====================================================================== -->
-    <section id="world" class="mb-24 scroll-mt-28">
+   <section id="world" class="mb-24 scroll-mt-28">
       <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1">SECTION 01 // WORLD & PHYSICS</span>
-          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">① 세계관 & 차원탑 역학</h2>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1 only-daily">SECTION 01 // ACADEMY CAMPUS GUIDE</span>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1 only-outer">SECTION 01 // LAYERED ARK PHYSICS &amp; LAWS</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl only-daily">① 터미너스 신입생 생활 안내</h2>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl only-outer">① 차원탑 우주 역학 &amp; 개입 규약</h2>
         </div>
-        <p class="text-xs text-slate-400 sm:text-sm">4단 적층 방주 구조, 유리 멘탈(사상전) 공식, 3파전 구도</p>
+        <p class="text-xs text-slate-400 sm:text-sm only-daily">☕ 방주력 2027년 학사 일정 · 아카데미 조직도 · E=A·C² 실습실</p>
+        <p class="text-xs text-sky-300/80 sm:text-sm only-outer">👁️ 4단 적층 방주 · 전지전능 불가의 법칙 · 3중 물리 족쇄 · F~EX 등급표</p>
       </div>
 
-      <!-- 4-Tier Ark + E = A·C² Simulator -->
-      <div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <!-- 4-Tier Vertical Diagram -->
+      <!-- ============================================================
+           [일상 모드 전용] 아카데미 학사 일정표 + 조직도
+           ============================================================ -->
+      <div class="only-daily mb-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- 학사 일정 & 생활 물가 -->
         <div class="term-card rounded-2xl p-6 lg:col-span-7">
           <div class="mb-4 flex items-center justify-between">
-            <h3 class="text-base font-bold text-white">🗼 4단 적층 방주 (차원탑) 구조도</h3>
-            <span class="font-mono-code text-[11px] text-slate-400">계층 클릭 시 상세 열람</span>
+            <h3 class="text-base font-bold text-white">📅 아카데미 정규 학사 일정 &amp; 생활 안내</h3>
+            <span class="rounded bg-amber-500/15 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-amber-300">방주력 2027</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-white/10 bg-black/35 p-3.5">
+              <div class="font-mono-code text-[11px] font-bold text-amber-300">월 · 수 · 금 // 기초 강의</div>
+              <p class="mt-1 text-xs leading-relaxed text-slate-300">오전 아페이론 제어 기초 및 인지 안정화 실습. 지각 시 선도부(엘기네·현오)의 조용한 면담이 기다립니다.</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-black/35 p-3.5">
+              <div class="font-mono-code text-[11px] font-bold text-cyan-300">매주 금요일 18:00 // 정산 마감</div>
+              <p class="mt-1 text-xs leading-relaxed text-slate-300">하위 계층 자원 수확 과제 보고서 제출 마감. 기한 내 미제출 시 학생 단말기(터미넷) 크레딧이 동결됩니다.</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-black/35 p-3.5">
+              <div class="font-mono-code text-[11px] font-bold text-rose-300">매월 말일 // 기숙사비·회선료</div>
+              <p class="mt-1 text-xs leading-relaxed text-slate-300">기숙사비 <strong>1,500 ~ 2,000 Cr</strong> + 아페이론 와이파이 회선료 자동 차감. 미납 시 정크 야드 고물 줍기 행.</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-black/35 p-3.5">
+              <div class="font-mono-code text-[11px] font-bold text-emerald-300">주말·심야 // 바벨 스트리트 자유</div>
+              <p class="mt-1 text-xs leading-relaxed text-slate-300">1구역 PC방·편의점 컵라면, 2구역 딸기 케이크·헌책방, 3구역 야시장 등 외신들의 평화로운 일상 구역.</p>
+            </div>
           </div>
 
-          <div class="space-y-2.5">
-            <button type="button" data-tier="void" class="ark-tier-btn w-full rounded-xl border border-rose-500/35 bg-rose-950/25 p-3.5 text-left transition hover:border-rose-400">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-rose-300">탑 바깥 · 공허 (Void)</span>
-                <span class="font-mono-code text-xs text-rose-400">A = -1, E = -C²</span>
-              </div>
-              <p class="mt-1 text-xs text-slate-300">스태틱(Static) 침식 영역 · 블랭크 & 딜리터 위원회 (수장 NULL)</p>
-            </button>
-
-            <button type="button" data-tier="floor0" class="ark-tier-btn ring-2 ring-white/50 w-full rounded-xl border border-amber-400/60 bg-amber-500/15 p-3.5 text-left transition">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-amber-300">0층 · 최상층 허브 (방주 / 터미너스)</span>
-                <span class="font-mono-code text-xs text-cyan-300">E = A · C²</span>
-              </div>
-              <p class="mt-1 text-xs text-slate-200">순수 아페이론 · 노이즈 캔슬링 구역 · 메트로폴리스 터미너스 & 초월 아카데미</p>
-            </button>
-
-            <button type="button" data-tier="upper" class="ark-tier-btn w-full rounded-xl border border-sky-400/25 bg-sky-950/20 p-3.5 text-left transition hover:border-sky-400">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-sky-300">상층 · 신화 / 개념 계층</span>
-                <span class="font-mono-code text-xs text-sky-400">고밀도 E = A · C²</span>
-              </div>
-              <p class="mt-1 text-xs text-slate-300">천익종, 마각종, 고위 정령, 상위 요괴 등 신화적 초월 종족의 본거지</p>
-            </button>
-
-            <button type="button" data-tier="lower" class="ark-tier-btn w-full rounded-xl border border-emerald-400/25 bg-emerald-950/20 p-3.5 text-left transition hover:border-emerald-400">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-emerald-300">하~중층 · 독립 대륙 계층 (제1~6+α계층)</span>
-                <span class="font-mono-code text-xs text-emerald-400">E = A(τ) · C</span>
-              </div>
-              <p class="mt-1 text-xs text-slate-300">로컬 변환 에너지(마나·영력·성력) · 장르 무제한 확장 샌드박스</p>
-            </button>
-          </div>
-
-          <div id="ark-detail-box" class="mt-4 rounded-xl border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-slate-300">
-            <strong class="text-amber-300">[0층 · 최상층 허브]</strong> 태초의 방주 지붕 바로 아래 위치한 최후의 안전 구역입니다. 아카데미와 터미너스 전역에 ‘일상의 노이즈 캔슬링’이 걸려 있어 외신급 학생들이 컵라면을 먹고 기숙사비를 걱정하는 기적 같은 평온이 유지됩니다.
+          <div class="mt-4 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-100">
+            <strong>💡 신입생 팁:</strong> 상단 스위치를 <span class="font-bold text-sky-300">[👁️ 하위 계층 (외신)]</span>으로 넘기면 아카데미 이면의 차원탑 우주 역학, 3중 물리 족쇄, 전지전능 불가의 법칙을 확인할 수 있습니다.
           </div>
         </div>
 
-        <!-- E = A · C² Simulator -->
+        <!-- 아카데미 핵심 부서 조직도 -->
         <div class="term-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
+          <div>
+            <div class="mb-4 flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">🏛️ 아카데미 핵심 부서</h3>
+              <span class="font-mono-code text-[10px] text-slate-400">CAMPUS ORG</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="rounded-xl border border-purple-400/25 bg-purple-950/20 p-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-purple-300">총학생회 (예산·행정)</span>
+                  <span class="font-mono-code text-[10px] text-slate-400">녹스 · 아치</span>
+                </div>
+                <p class="mt-1 text-slate-300">만년 적자 수리비 청구서와 싸우는 총학생회장 녹스와, 예산을 1크레딧 단위로 틀어쥐는 회계 짠돌이 아치.</p>
+              </div>
+              <div class="rounded-xl border border-amber-400/25 bg-amber-950/20 p-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-amber-300">선도부 (치안·질서)</span>
+                  <span class="font-mono-code text-[10px] text-slate-400">엘기네 · 현오</span>
+                </div>
+                <p class="mt-1 text-slate-300">평화주의 선도부장 엘기네와 그림자 감시자 현오. 콜로세움 돔 뚜껑이 날아갈 때마다 가장 먼저 출동합니다.</p>
+              </div>
+              <div class="rounded-xl border border-orange-400/25 bg-orange-950/20 p-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-orange-300">의무실 (완화·회복)</span>
+                  <span class="font-mono-code text-[10px] text-slate-400">엘레시스 · 은조</span>
+                </div>
+                <p class="mt-1 text-slate-300">타인 치유가 막힌 세계에서 통증을 도려내는 엘레시스와 보은 계약의 은조. (단, 특제 수면 홍차는 주의 요망)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           [외신 모드 전용] 4단 적층 방주 + 전지전능 불가의 법칙 + 등급표
+           ============================================================ -->
+      <div class="only-outer mb-8 space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- 4-Tier Vertical Diagram -->
+          <div class="term-card rounded-2xl p-6 lg:col-span-7">
+            <div class="mb-4 flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">🗼 4단 적층 방주 (차원탑) 구조도</h3>
+              <span class="font-mono-code text-[11px] text-slate-400">계층 클릭 시 상세 열람</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <button type="button" data-tier="void" class="ark-tier-btn w-full rounded-xl border border-rose-500/35 bg-rose-950/25 p-3.5 text-left transition hover:border-rose-400">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-rose-300">탑 바깥 · 공허 (Void)</span>
+                  <span class="font-mono-code text-xs text-rose-400">A = -1, E = -C²</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-300">스태틱(Static) 침식 영역 · 블랭크 &amp; 딜리터 위원회 (수장 NULL)</p>
+              </button>
+
+              <button type="button" data-tier="floor0" class="ark-tier-btn ring-2 ring-white/50 w-full rounded-xl border border-amber-400/60 bg-amber-500/15 p-3.5 text-left transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-amber-300">0층 · 최상층 허브 (방주 / 터미너스)</span>
+                  <span class="font-mono-code text-xs text-cyan-300">E = A · C²</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-200">순수 아페이론 · 노이즈 캔슬링 구역 · 메트로폴리스 터미너스 &amp; 초월 아카데미</p>
+              </button>
+
+              <button type="button" data-tier="upper" class="ark-tier-btn w-full rounded-xl border border-sky-400/25 bg-sky-950/20 p-3.5 text-left transition hover:border-sky-400">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-sky-300">상층 · 신화 / 개념 계층</span>
+                  <span class="font-mono-code text-xs text-sky-400">고밀도 E = A · C²</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-300">천익종, 마각종, 고위 정령, 상위 요괴 등 신화적 초월 종족의 본거지</p>
+              </button>
+
+              <button type="button" data-tier="lower" class="ark-tier-btn w-full rounded-xl border border-emerald-400/25 bg-emerald-950/20 p-3.5 text-left transition hover:border-emerald-400">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-emerald-300">하~중층 · 독립 대륙 계층 (제1~6+α계층)</span>
+                  <span class="font-mono-code text-xs text-emerald-400">E = A(τ) · C</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-300">로컬 변환 에너지(마나·영력·성력) · 장르 무제한 확장 샌드박스</p>
+              </button>
+            </div>
+
+            <div id="ark-detail-box" class="mt-4 rounded-xl border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-slate-300">
+              <strong class="text-amber-300">[0층 · 최상층 허브]</strong> 태초의 방주 지붕 바로 아래 위치한 최후의 안전 구역입니다. 아카데미와 터미너스 전역에 ‘일상의 노이즈 캔슬링’이 걸려 있어 외신급 학생들이 컵라면을 먹고 기숙사비를 걱정하는 기적 같은 평온이 유지됩니다.
+            </div>
+          </div>
+
+          <!-- 전지전능 불가의 법칙 (Axiom Card) -->
+          <div class="term-card flex flex-col justify-between rounded-2xl border-sky-400/35 p-6 lg:col-span-5">
+            <div>
+              <div class="mb-3 flex items-center justify-between">
+                <span class="rounded bg-sky-500/20 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-sky-300">AXIOM 00 // PARADOX</span>
+                <span class="font-mono-code text-[10px] text-rose-300">OMNIPOTENCE DENIED</span>
+              </div>
+              <h3 class="text-base font-black text-white">⚖️ 전지전능 불가의 법칙</h3>
+              <blockquote class="font-serif-kr my-4 rounded-xl border-l-2 border-sky-400 bg-sky-950/35 p-4 text-sm font-semibold leading-relaxed text-sky-100">
+                “모든 것을 보는 자는 손을 댈 수 없고,<br />
+                모든 것을 바꾸려는 자는 앞을 보지 못한다.”
+              </blockquote>
+              <div class="space-y-3 text-xs leading-relaxed text-slate-300">
+                <div class="rounded-xl border border-white/10 bg-black/40 p-3.5">
+                  <div class="font-bold text-sky-300">👁️ 전지(全知)의 극한 — 관측의 족쇄</div>
+                  <p class="mt-1">우주의 모든 인과를 꿰뚫어 보려면 연산을 100% ‘관측’에 고정해야 합니다. 손가락 하나라도 개입하는 순간 관측의 균형이 깨져 세계가 붕괴합니다. <span class="text-slate-400">(예: 태초의 백룡 아르케)</span></p>
+                </div>
+                <div class="rounded-xl border border-white/10 bg-black/40 p-3.5">
+                  <div class="font-bold text-rose-300">⚡ 전능(全能)의 극한 — 맹목의 족쇄</div>
+                  <p class="mt-1">현실을 강제로 뒤엎는 절대 출력(E=A·C²)을 뽑으려면 단 하나의 비틀린 신념에 시야를 100% 좁혀야 하므로, 정작 그 너머를 보지 못하는 맹목에 빠집니다. <span class="text-slate-400">(예: 초월기 폭주 · 블랭크)</span></p>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 font-mono-code text-[10px] text-slate-400">
+              ※ 이 우주에서 전지 또는 전능 중 하나는 도달할 수 있으나, 둘의 양립은 물리적으로 불가능하다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3중 물리 족쇄 + 제5계층 안과 사건 -->
+        <div class="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/35 via-[#0e1320] to-sky-950/25 p-5 sm:p-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-black text-white sm:text-base">👁️ 상위 차원 자원 고갈 · 3중 물리 족쇄 &amp; 제5계층 안과 사건</h3>
+            <span class="rounded bg-rose-500/20 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-rose-300">ACADEMY OFFICIAL WARNING</span>
+          </div>
+          <p class="mb-4 text-xs leading-relaxed text-slate-300">
+            상위 차원의 실물·개념 자원이 고갈되어 학생들은 하위 계층으로 파견되지만, 직접 강림은 <strong>① 대역폭 한계(OOM) ② 디버프 목걸이 강제 하향 압축(최대 A급) ③ 블랭크 오류 경보</strong>라는 3중 족쇄로 차단됩니다. 때문에 학생들은 <strong>신탁/성물 투하 · 오염 패킷 · 하향 파견</strong>으로만 우회 개입합니다.
+          </p>
+          <div class="rounded-xl border border-rose-500/35 bg-black/45 p-3.5 text-xs text-rose-200">
+            <strong>⚠️ [공식 괴담 공지 · 제5계층 안과 사건]</strong> “파견 학생은 제5계층 감색 코트 필멸자(카엘루스)와 시선 접촉을 엄금합니다. 밤하늘 너머에서 내려다보다 시선을 베여 발생한 안구 손상에 대해서는 아카데미 산재 및 크레딧 보전이 일절 불가합니다.”
+          </div>
+        </div>
+
+        <!-- 공식 전투력 지표 (F~EX 등급표) -->
+        <div class="term-card rounded-2xl p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">📊 아카데미 공식 관측 등급표 (F ~ EX)</h3>
+            <span class="font-mono-code text-[10px] text-sky-300">POWER SCALE</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 lg:grid-cols-6">
+            <div class="rounded-lg border border-white/10 bg-black/35 p-2.5"><div class="font-mono-code font-bold text-slate-400">F ~ D급</div><p class="mt-1 text-[11px] text-slate-400">유리 멘탈 붕괴·일반 시민·단독 녹스</p></div>
+            <div class="rounded-lg border border-white/10 bg-black/35 p-2.5"><div class="font-mono-code font-bold text-emerald-300">C ~ B급</div><p class="mt-1 text-[11px] text-slate-300">일반 모브 학생·평시 낮잠 벨라</p></div>
+            <div class="rounded-lg border border-white/10 bg-black/35 p-2.5"><div class="font-mono-code font-bold text-cyan-300">A급</div><p class="mt-1 text-[11px] text-slate-300">하위 계층 파견 시 디버프 상한선</p></div>
+            <div class="rounded-lg border border-white/10 bg-black/35 p-2.5"><div class="font-mono-code font-bold text-amber-300">S ~ S+급</div><p class="mt-1 text-[11px] text-slate-300">한 도시·대륙 국지전 지배 수준</p></div>
+            <div class="rounded-lg border border-white/10 bg-black/35 p-2.5"><div class="font-mono-code font-bold text-orange-300">SS급</div><p class="mt-1 text-[11px] text-slate-300">딜리터 집행관·각성 선도부장급</p></div>
+            <div class="rounded-lg border border-rose-500/40 bg-rose-950/25 p-2.5"><div class="font-mono-code font-bold text-rose-300">EX급</div><p class="mt-1 text-[11px] text-rose-200">물리 엔진 에러·규격 외 초월기</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           [공통] E = A · C² 시뮬레이터 + 3파전 구도 + 보너스 수식 코너
+           ============================================================ -->
+      <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- E = A · C² Simulator -->
+        <div class="term-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-6">
           <div>
             <div class="mb-3 flex items-center justify-between">
               <h3 class="text-base font-bold text-white">⚡ E = A · C² 유리 멘탈 시뮬레이터</h3>
@@ -583,38 +743,24 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- 3-Faction Overview + Outer God Highlight Box -->
-      <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div class="term-card rounded-2xl p-5">
-          <div class="mb-1.5 font-mono-code text-[11px] font-bold text-amber-300">FACTION 01 // 온건파</div>
-          <h3 class="text-sm font-bold text-white">초월 아카데미 & 터미너스</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">학장(얼굴 없는 거울)과 학생들이 모인 방주의 수호자들. 불완전하더라도 소중한 일상과 커피 한 잔의 온기를 지켜내려 합니다.</p>
-        </div>
-        <div class="term-card rounded-2xl border-rose-500/25 p-5">
-          <div class="mb-1.5 font-mono-code text-[11px] font-bold text-rose-400">FACTION 02 // 강경파</div>
-          <h3 class="text-sm font-bold text-white">블랭크 & 딜리터 위원회</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">수장 NULL과 집행관 레닥터·사일런스. 고통과 모순으로 가득한 차원탑을 완전히 백지화(포맷)하여 영원한 무음의 안식을 내리려 합니다.</p>
-        </div>
-        <div class="term-card rounded-2xl border-sky-400/25 p-5">
-          <div class="mb-1.5 font-mono-code text-[11px] font-bold text-sky-300">FACTION 03 // 순수 재앙</div>
-          <h3 class="text-sm font-bold text-white">안티히어로 & 변칙 승천자</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">어느 편에도 완전히 속하지 않고 자신의 신념·복수·생존을 위해 움직이는 규격 외 존재들. 때로는 아카데미의 아군이, 때로는 최대의 변수가 됩니다.</p>
-        </div>
-      </div>
-
-      <!-- Highlight Box: Resource Depletion / 3 Shackles / Layer 5 Eye Incident -->
-      <div class="mb-6 rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/35 via-[#0e1320] to-sky-950/25 p-5 sm:p-6">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-black text-white sm:text-base">👁️ 상위 차원 자원 고갈 · 3중 물리 족쇄 & 제5계층 안과 사건</h3>
-          <span class="rounded bg-rose-500/20 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-rose-300">ACADEMY OFFICIAL WARNING</span>
-        </div>
-        <p class="mb-4 text-xs leading-relaxed text-slate-300">
-          상위 차원의 실물·개념 자원이 고갈되어 학생들은 하위 계층으로 파견되지만, <strong>① 대역폭 한계(OOM) ② 디버프 목걸이 강제 하향 압축(최대 A급) ③ 블랭크 오류 경보</strong>라는 3중 족쇄에 묶여 있습니다.
-        </p>
-        <div class="rounded-xl border border-rose-500/35 bg-black/45 p-3.5 text-xs text-rose-200">
-          <strong>⚠️ [공식 괴담 공지 · 제5계층 안과 사건]</strong> “파견 학생은 제5계층 감색 코트 필멸자(카엘루스)와 시선 접촉을 엄금합니다. 밤하늘 너머에서 내려다보다 시선을 베여 발생한 안구 손상에 대해서는 아카데미 산재 및 크레딧 보전이 일절 불가합니다.”
+        <!-- 3-Faction Overview -->
+        <div class="flex flex-col justify-between gap-3.5 lg:col-span-6">
+          <div class="term-card rounded-2xl p-5">
+            <div class="mb-1 font-mono-code text-[11px] font-bold text-amber-300">FACTION 01 // 온건파</div>
+            <h3 class="text-sm font-bold text-white">초월 아카데미 &amp; 터미너스</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">학장(얼굴 없는 거울)과 학생들이 모인 방주의 수호자들. 불완전하더라도 소중한 일상과 커피 한 잔의 온기를 지켜내려 합니다.</p>
+          </div>
+          <div class="term-card rounded-2xl border-rose-500/25 p-5">
+            <div class="mb-1 font-mono-code text-[11px] font-bold text-rose-400">FACTION 02 // 강경파</div>
+            <h3 class="text-sm font-bold text-white">블랭크 &amp; 딜리터 위원회</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">수장 NULL과 집행관 레닥터·사일런스. 고통과 모순으로 가득한 차원탑을 완전히 백지화(포맷)하여 영원한 무음의 안식을 내리려 합니다.</p>
+          </div>
+          <div class="term-card rounded-2xl border-sky-400/25 p-5">
+            <div class="mb-1 font-mono-code text-[11px] font-bold text-sky-300">FACTION 03 // 순수 재앙</div>
+            <h3 class="text-sm font-bold text-white">안티히어로 &amp; 변칙 승천자</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">어느 편에도 완전히 속하지 않고 자신의 신념·복수·생존을 위해 움직이는 규격 외 존재들. 때로는 아카데미의 아군이, 때로는 최대의 변수가 됩니다.</p>
+          </div>
         </div>
       </div>
 
@@ -714,37 +860,68 @@
     <!-- ======================================================================
          SECTION ⑤: 기밀 검열 아카이브 & 자캐 치트시트 (#secrets)
          ====================================================================== -->
-    <section id="secrets" class="scroll-mt-28">
-      <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+   <!-- ======================================================================
+         SECTION ⑤: 기밀 검열 아카이브 (#secrets)
+         ====================================================================== -->
+    <section id="secrets" class="mb-24 scroll-mt-28">
+      <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <span class="font-mono-code text-xs uppercase tracking-widest text-rose-400">SECTION 05 // CLASSIFIED ARCHIVE & OC GUIDE</span>
-          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">⑤ 기밀 검열 아카이브 & 자캐 치트시트</h2>
+          <span class="font-mono-code text-xs uppercase tracking-widest text-rose-400">SECTION 05 // CLASSIFIED ROOT ARCHIVE</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">⑤ 기밀 검열 아카이브</h2>
         </div>
-        <p class="text-xs text-slate-400 sm:text-sm">검열된 카드를 클릭해 관측(해제)할 수 있습니다.</p>
+        <p class="text-xs text-slate-400 sm:text-sm">작중 인물도 모르는 최상위 스포일러 구역 · 검열 카드를 클릭해 관측하세요.</p>
       </div>
 
-      <!-- 5 Redacted Deep Lore Secrets -->
-      <div class="mb-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
-          <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[기밀 01 // ROOT MYTH]</div>
-          <h3 class="mb-2.5 text-sm font-bold text-white">태초의 백룡 아르케의 희생</h3>
-          <div class="relative min-h-[128px]">
-            <blockquote class="mb-2 border-l-2 border-rose-400/70 pl-2.5 font-serif-kr text-[11px] italic leading-relaxed text-rose-100">
+      <!-- Mode-Aware Warning Banner -->
+      <div class="only-daily mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
+        <span>☕ <strong>일상의 노이즈 캔슬링 작동 중:</strong> 일부 심층 로그가 가려져 있습니다. 상단 스위치를 <strong class="text-sky-300">[👁️ 하위 계층 (외신)]</strong>으로 전환하면 숨겨진 스태틱 기록이 추가로 나타납니다.</span>
+      </div>
+      <div class="only-outer mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/50 bg-rose-950/35 px-4 py-3 font-mono-code text-xs text-rose-200">
+        <span>👁️ [ROOT BREACH] 외신 관측 모드 활성화 · 검열 방화벽 약화 및 심층 스태틱 로그 1건 추가 해금됨</span>
+      </div>
+
+      <!-- Classified Cards Grid -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+
+        <!-- 기밀 01: 아르케 & 5단계 나비효과 도미노 (2칸 확장) -->
+        <div class="term-card redacted-block rounded-2xl p-5 md:col-span-2" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 flex items-center justify-between font-mono-code text-[10px] text-rose-400">
+            <span>[기밀 01 // ROOT MYTH · BUTTERFLY EFFECT]</span>
+            <span>TOP SECRET</span>
+          </div>
+          <h3 class="mb-2.5 text-sm font-bold text-white">태초의 백룡 아르케 &amp; 5단계 나비효과 도미노</h3>
+          <div class="relative min-h-[210px]">
+            <blockquote class="mb-2.5 border-l-2 border-rose-400/70 pl-2.5 font-serif-kr text-[11px] italic leading-relaxed text-rose-100">
               “신은 너희를 미워해서 침묵한 것이 아니다. 하늘을 떠받치던 어미는 스스로를 태워 지붕이 되었고, 지붕 위에 남은 신들은 살아남기 위해 오늘도 너희의 밤하늘 너머에서 시선을 내리꽂을 뿐이다.”
             </blockquote>
-            <p class="text-xs leading-relaxed text-slate-300">공허가 태초의 우주를 집어삼킬 때, 최초의 백룡 아르케는 남은 생명들을 지키기 위해 스스로를 태워 0층 방주의 ‘지붕’이 되었습니다. 우리가 마시는 커피 한 잔은 그녀의 희생 위에 떠 있습니다.</p>
+            <p class="mb-2 text-[11px] text-slate-300">
+              <strong class="text-amber-300">양대 축:</strong> 탑의 현실을 고정하던 하드웨어 방화벽 <strong>태초의 백룡 아르케(Arche)</strong>와 소프트웨어 관리자 OS <strong>학장(얼굴 없는 거울)</strong>. 모든 우주적 비극은 이름 모를 필멸자 하나의 사소한 탐욕에서 시작되었다.
+            </p>
+            <ol class="space-y-1.5 text-[11px] leading-relaxed text-slate-300">
+              <li><strong class="text-rose-300">① 발단 (제로데이):</strong> 동면하며 탑을 고정하던 아르케의 품에서, 영생을 탐낸 인간 귀족이 알(이아)을 훔쳐 달아나다 눈보라 속 절벽에서 미끄러져 추락사.</li>
+              <li><strong class="text-rose-300">② 균열과 산화:</strong> 알과 연결이 끊긴 충격으로 천장 방화벽에 미세한 금이 발생. 직접 움직이면 탑이 무너져 딸마저 죽는다는 걸 직감한 아르케는 자아와 생명을 태워 <strong>자동화된 루트 서버(지붕)</strong>로 산화·고정.</li>
+              <li><strong class="text-rose-300">③ 외부의 침투:</strong> 수동에서 자동으로 전환되던 찰나의 틈새로 공허 바깥의 <strong>블랭크(스태틱)</strong>와 <strong>외신(금단의 별)·적월</strong>의 시선이 처음 탑 내부로 스며듦.</li>
+              <li><strong class="text-rose-300">④ 하위층의 비극:</strong> 제5계층 천문탑 원로들은 천장의 금 너머를 훔쳐보다 광기에 빠졌고(카엘루스), 성당이 불타던 밤 신이 침묵한 이유도 진짜 관측자(아르케)가 잠든 사이 학장 OS가 냉혹한 불간섭 프로토콜만 가동했기 때문(클라라).</li>
+              <li><strong class="text-rose-300">⑤ 최후의 보루:</strong> 블랭크에 잠식되어 멸망하는 층이 속출하자 학장이 생존자와 초월자들을 0층으로 끌어모아 세운 방주가 <strong>터미너스 &amp; 초월 아카데미</strong>. <span class="text-slate-400">(※ 본편 시점, 작중 누구도 이 진실을 모름)</span></li>
+            </ol>
             <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/40 bg-[#070a12]/95 p-3 text-center">
-              <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨</span>
+              <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨 (5단계 나비효과)</span>
               <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
             </div>
           </div>
         </div>
 
+        <!-- 기밀 02: 백색 교직원의 진실 -->
         <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
           <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[기밀 02 // CAMPUS STAFF]</div>
           <h3 class="mb-2.5 text-sm font-bold text-white">백색 교직원의 진실</h3>
-          <div class="relative min-h-[128px]">
-            <p class="text-xs leading-relaxed text-slate-300">무표정하게 행정을 처리하는 백색 교직원들은 사실 멸망한 이전 차원들에서 가까스로 탈출한 난민 생존자들입니다. 다시는 세계가 무너지지 않도록 스스로 방주의 톱니바퀴가 되기를 택했습니다.</p>
+          <div class="relative min-h-[210px]">
+            <p class="text-xs leading-relaxed text-slate-300">
+              순백의 정장을 입고 수업·행정·매점을 묵묵히 처리하는 백색 교직원들은 스스로를 학장이 빚어낸 순결한 직원으로 믿고 있습니다.
+            </p>
+            <p class="mt-2.5 text-xs leading-relaxed text-slate-300">
+              그러나 진짜 정체는 <strong>블랭크나 초월자들의 폭주로 멸망한 이전 차원에서 가까스로 살아남은 평범한 난민 생존자들</strong>입니다. 상실의 트라우마가 덮어씌워진 채, 초월자들에게 매점 빵을 팔고 벌점을 매기며 방주의 톱니바퀴로 살아갑니다.
+            </p>
             <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/40 bg-[#070a12]/95 p-3 text-center">
               <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨</span>
               <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
@@ -752,23 +929,67 @@
           </div>
         </div>
 
-        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
-          <div class="mb-1.5 font-mono-code text-[10px] text-cyan-400">[기밀 03 // EX GENESIS]</div>
-          <h3 class="mb-2.5 text-sm font-bold text-white">이아 제12식 메타-파라다임 4대 고리</h3>
-          <div class="relative min-h-[128px]">
-            <p class="text-xs leading-relaxed text-slate-300">타인의 자아를 강제로 덮어쓰지 않고 본래의 균형을 되찾아 주는 규격 외 창세 권능. <strong>존엄(인간) · 세계(환경) · 항상성(건강) · 수호(간호)</strong>의 4대 고리로 인지 거부 반응을 초월합니다.</p>
-            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-cyan-400/40 bg-[#070a12]/95 p-3 text-center">
-              <span class="font-mono-code text-xs font-bold text-cyan-300">████████ 검열됨</span>
-              <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
+        <!-- 기밀 03: 히든 찌라시 이스터에그 (5회 연속 클릭 파쇄 해금) -->
+        <div id="secret-03-card" onclick="handleSecret03Click()" class="term-card relative cursor-pointer select-none overflow-hidden rounded-2xl border-amber-400/25 p-5 transition hover:border-amber-300/60">
+          <!-- 단계별 유리 금(Crack) SVG 오버레이 -->
+          <svg id="secret-03-crack-svg" class="pointer-events-none absolute inset-0 z-20 h-full w-full opacity-0 transition-opacity duration-200" viewBox="0 0 320 220" preserveAspectRatio="none" fill="none">
+            <g id="crack-stage-1" class="hidden" stroke="#7dd3fc" stroke-width="1.4" stroke-opacity="0.85">
+              <path d="M160 110 L132 82 L114 90" />
+              <path d="M160 110 L185 95 L205 104" />
+            </g>
+            <g id="crack-stage-2" class="hidden" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.9">
+              <path d="M160 110 L150 45 L170 20" />
+              <path d="M160 110 L195 148 L240 162" />
+              <path d="M132 82 L88 55 L52 68" />
+            </g>
+            <g id="crack-stage-3" class="hidden" stroke="#e0f2fe" stroke-width="1.8" stroke-opacity="0.95">
+              <path d="M160 110 L118 152 L72 195" />
+              <path d="M160 110 L225 66 L288 30" />
+              <path d="M205 104 L275 118 L315 105" />
+              <path d="M114 90 L42 115 L5 130" />
+            </g>
+            <g id="crack-stage-4" class="hidden" stroke="#fde68a" stroke-width="2.1">
+              <path d="M160 110 L165 215" />
+              <path d="M160 110 L25 12" />
+              <path d="M160 110 L300 205" />
+              <path d="M88 55 L110 5" />
+              <path d="M195 148 L140 198" />
+            </g>
+          </svg>
+
+          <!-- 겉보기: 평범한 아카데미 찌라시 (해금 전) -->
+          <div id="secret-03-rumor" class="relative z-10">
+            <div class="mb-1.5 flex items-center justify-between font-mono-code text-[10px] text-amber-300/80">
+              <span>[터미넷 찌라시 // 미확인 괴소문]</span>
+              <span id="secret-03-counter" class="text-slate-500">RUMOR</span>
+            </div>
+            <h3 class="mb-2.5 text-sm font-bold text-slate-200">“1구역 PC방 백룡 선배가 카세트테이프로 신의 서버를 이겼대 ㅋㅋ”</h3>
+            <div class="min-h-[112px] text-xs leading-relaxed text-slate-400">
+              <p>익명 게시판에 가끔 올라오는 근거 없는 헛소문. 1구역 PC방에서 밤새 라면 먹던 백룡 선배가 다 늘어진 아날로그 테이프 하나로 우주 법칙을 덮어썼다는 도시전설인데, 선도부에서는 단순 어그로 글로 분류해 두었다.</p>
+              <p id="secret-03-hint" class="mt-3 font-mono-code text-[10px] text-slate-500">...뭔가 텍스트 표면이 미세하게 떨리고 있다.</p>
+            </div>
+          </div>
+
+          <!-- 진짜 기밀: 5회 클릭 파쇄 후 해금 -->
+          <div id="secret-03-true" class="relative z-10 hidden">
+            <div class="mb-1.5 flex items-center justify-between font-mono-code text-[10px] text-cyan-300">
+              <span>[기밀 03 // THIRD ANSWER UNLOCKED]</span>
+              <span class="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px]">SHATTERED</span>
+            </div>
+            <h3 class="mb-2 text-sm font-black text-cyan-200">제12식 메타-파라다임 : 제3의 해답</h3>
+            <div class="min-h-[112px] space-y-2 text-xs leading-relaxed text-slate-200">
+              <p>제12식은 <strong>‘전지’도, ‘전능’도 아니다.</strong> 전지(관측의 족쇄)와 전능(맹목의 족쇄)이라는 신의 함정에서 스스로 내려와, 낡은 카세트테이프의 마그네틱 필름으로 부서진 11식 보이드 왕관을 꿰매어 도달한 <strong>‘이해와 조율의 길’</strong>.</p>
+              <p>적의 공격이나 상처(에러)를 버그로 삭제(포맷)하지 않고, 발생 원인 자체를 감싸 안아 조율하는 <strong>절대 항상성 — 존엄 · 세계 · 항상성 · 수호</strong>의 4대 고리로 인지 거부 반응마저 초월한다.</p>
             </div>
           </div>
         </div>
 
+        <!-- 기밀 04: 공석의 왕좌 NULL (정체 비공개 유지) -->
         <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
           <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[기밀 04 // VOID LEADER]</div>
           <h3 class="mb-2.5 text-sm font-bold text-white">공석의 왕좌 (NULL)의 정체</h3>
-          <div class="relative min-h-[104px]">
-            <p class="text-xs leading-relaxed text-slate-300">블랭크와 딜리터 위원회의 정점. 존재 자체가 ‘정의되지 않은 빈 값’이며, 모순과 고통이 반복되는 차원탑을 완전히 포맷(백지화)해 영원한 무(無)의 안식을 내리려 합니다.</p>
+          <div class="relative min-h-[128px]">
+            <p class="text-xs leading-relaxed text-slate-300">블랭크와 딜리터 위원회의 최상위 정점. 존재 자체가 ‘정의되지 않은 빈 값(NULL)’으로 기록되어 있으며, 모순과 고통이 반복되는 차원탑을 완전히 포맷(백지화)해 영원한 무(無)의 안식을 내리려 합니다. 그 가면 너머의 진실은 아직 누구도 확인하지 못했습니다.</p>
             <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/40 bg-[#070a12]/95 p-3 text-center">
               <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨</span>
               <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
@@ -776,10 +997,11 @@
           </div>
         </div>
 
-        <div class="term-card redacted-block rounded-2xl p-5 md:col-span-2" onclick="this.classList.toggle('revealed')">
+        <!-- 기밀 05: 호야의 마일리지 횡령 -->
+        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
           <div class="mb-1.5 font-mono-code text-[10px] text-amber-400">[기밀 05 // COMEDY INCIDENT]</div>
           <h3 class="mb-2.5 text-sm font-bold text-white">호야의 마일리지 통장 조작 사건</h3>
-          <div class="relative min-h-[104px]">
+          <div class="relative min-h-[128px]">
             <p class="text-xs leading-relaxed text-slate-300">미루가 콜로세움 돔 뚜껑을 날릴 때마다 발동하는 EX 병기 ‘VIP 마일리지 가불 : 뇌전 승천검’의 배후에는, 사실 아기 백호 호야가 녹스 회장의 행정 단말기에 몰래 발도장을 찍어 마일리지를 무단 증액한 전설적인 횡령 사건이 숨어 있습니다.</p>
             <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-amber-400/40 bg-[#070a12]/95 p-3 text-center">
               <span class="font-mono-code text-xs font-bold text-amber-300">████████ 검열됨</span>
@@ -787,6 +1009,36 @@
             </div>
           </div>
         </div>
+
+        <!-- [외신 모드 전용 추가 기밀] 스태틱 침식 관측 로그 -->
+        <div class="only-outer term-card redacted-block rounded-2xl border-rose-500/45 p-5 md:col-span-2 lg:col-span-3" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[외신 관측 전용 // STATIC BREACH LOG #404]</div>
+          <h3 class="mb-2 text-sm font-bold text-rose-200">절망의 철책선 외곽 · 스태틱(A = -1) 침식 경보 기록</h3>
+          <div class="relative min-h-[84px]">
+            <p class="font-mono-code text-xs leading-relaxed text-rose-100/90">
+              &gt; WARNING: 방주 외벽 미세 균열에서 백색소음(Static) 유입 감지.<br />
+              &gt; 오염 구역 내부에서는 E = (-1)·C²가 적용되므로, 생존 본능과 의지(C)가 강렬한 초월자일수록 기억과 자아가 기하급수적으로 더 빠르게 백지화됩니다. 공포로 동요하거나 무리하게 초월기를 전개한 파견생은 즉시 회수 프로토콜 대상이 됩니다.
+            </p>
+            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/60 bg-[#12040a]/95 p-3 text-center">
+              <span class="font-mono-code text-xs font-bold text-rose-400">████ STATIC LOG // 외신 관측 전용</span>
+              <span class="mt-1 text-[10px] text-rose-200/70">클릭하여 [침식 기록 열람]</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION ⑥: 자캐 제작 5분 치트시트 (#oc-guide) — 스포일러 완전 분리
+         ====================================================================== -->
+    <section id="oc-guide" class="scroll-mt-28">
+      <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-2">SECTION 06 // 5-MIN OC CHEAT SHEET</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">⑥ 자캐 제작 5분 치트시트</h2>
+        </div>
+        <p class="text-xs text-slate-400 sm:text-sm">스포일러 없이 바로 자캐를 만들어 터미너스에 합류할 수 있는 실용 가이드</p>
       </div>
 
       <!-- 5-Minute OC Creation Guide & Copyable Template -->
@@ -824,7 +1076,7 @@
 - **고유 인지 필터:** (세계를 어떻게 해석해 아페이론을 다루는가?)
 - **유리 멘탈 약점 (C 급락 조건):** 
 - **자가 회복 방식:** 
-- **대표 무장 & 초월기:** 
+- **대표 무장 &amp; 초월기:** 
 - **터미너스 일상 포인트 (갭모에):** (좋아하는 구역, 간식, 고민 등)
 - **대표 대사:** ""</pre>
         </div>
@@ -1000,20 +1252,39 @@
        3. DATA: 13 ZONES & LAYERS
        ------------------------------------------------------------------------ */
     const ZONES = [
-      { id: "academy", cat: "terminus", name: "초월 아카데미", tag: "0층 · 학원·일상", img: "https://i.postimg.cc/8CRGD7wn/7fe33bab-953e-4326-af9f-f593354c96e4.webp", residents: "전 학생 · 학장 · 백색 교직원", desc: "강의동, 대도서관, 엘레시스의 의무실, 녹스의 학생회실이 모인 0층 방주의 심장부." },
-      { id: "babel1", cat: "terminus", name: "바벨 1구역 (사이버 네온)", tag: "0층 · 번화가", img: "https://i.postimg.cc/RVhvfVVw/0f419b27-0297-474c-940b-9887deee3618.webp", residents: "이아 · 카엘루스 · 알바생", desc: "24시간 PC방, 심야 카페, 편의점 컵라면과 시끄러운 네온사인이 빛나는 불야성." },
-      { id: "babel2", cat: "terminus", name: "바벨 2구역 (앤틱 로드)", tag: "0층 · 헌책방·디저트", img: "https://i.postimg.cc/k4wd6L0y/18174017-8f74-4759-91ad-9d8fd23cd031.webp", residents: "무연 · 아르네", desc: "고풍스러운 헌책방과 디저트 숍이 늘어선 거리. 무연의 딸기 케이크 성지." },
-      { id: "babel3", cat: "terminus", name: "바벨 3구역 (나루터 상회)", tag: "0층 · 동양 야시장", img: "https://i.postimg.cc/hGBFCSgY/deb77bb1-a0f0-4f72-a2dd-dc96fa5e71ef.webp", residents: "은조 · 현오 · 상인들", desc: "각 계층의 희귀 영약과 특산품이 오가는 동양풍 차원 무역 상점가." },
-      { id: "junkyard", cat: "terminus", name: "정크 야드", tag: "0층 · 폐기물·고물상", img: "https://i.postimg.cc/4ySkwVNw/d4006906-8ef1-4935-a25e-12d452cb8adc.webp", residents: "아치", desc: "망가진 아티팩트와 차원 잔해가 쌓인 곳. 짠돌이 아치가 보물을 캐러 다니는 생활 터전." },
-      { id: "colosseum", cat: "terminus", name: "콜로세움 돔", tag: "0층 · 대련·결투장", img: "https://i.postimg.cc/vHKbvFcC/2bb835a1-05ea-4b76-abe5-d22f3d7864f8.webp", residents: "미루 · 녹스(수리비 오열)", desc: "고출력 전투 실험이 허용되는 강화 결계 돔. 미루의 홈런에 천장이 자주 날아간다." },
-      { id: "frontline", cat: "terminus", name: "절망의 철책선", tag: "0층 외곽 · 최전선", img: "https://i.postimg.cc/YqTBW6sJ/dddd48d5-2a52-4bd5-9ee7-4bc0fdd281b4.webp", residents: "엘시아 · 블랭크 괴수군", desc: "공허(Void)에서 밀려드는 블랭크와 딜리터 위원회의 침식을 막아내는 최후의 방어선." },
-      { id: "layer1", cat: "layer", name: "제1계층 : 백설의 용맥 대륙", tag: "하위 계층 · 설원/용맥", img: "https://i.postimg.cc/RFGz6jrz/1004357f-037c-421e-8d6c-07733b70f9d2.webp", residents: "이아", desc: "끝없는 설원과 순백의 용맥이 흐르는 태초의 대륙." },
-      { id: "layer2", cat: "layer", name: "제2계층 : 백귀야행의 동방 대륙", tag: "하위 계층 · 동양 신화", img: "https://i.postimg.cc/CKH3XWxD/dad50f4f-14ba-43b2-8d82-b5fc8b53fd96.webp", residents: "무연 · 미루 · 아치 · 은조 · 현오", desc: "요괴와 신수, 선인들이 공존하며 영력이 굽이치는 신비로운 동방 대륙." },
-      { id: "layer3", cat: "layer", name: "제3계층 : 율법과 심연의 신화계", tag: "상층 · 천익/신화", base: "./images/zones/layer3", color: "from-amber-900/60 to-purple-950/80", residents: "엘기네 · 엘레시스 · 엘시아", desc: "장엄한 성전과 엄격한 율법이 지배하는 천익종들의 신화 계층." },
-      { id: "layer4", cat: "layer", name: "제4계층 : 세계수와 망각의 심해", tag: "중층 · 정령/심해", base: "./images/zones/layer4", color: "from-sky-900/60 to-emerald-950/80", residents: "벨라 · 아르네", desc: "하늘을 찌르는 세계수와 모든 기억이 가라앉는 망각의 심해가 공존하는 계층." },
-      { id: "layer5", cat: "layer", name: "제5계층 : 적월과 천문탑의 대륙", tag: "하위 계층 · 승천자", base: "./images/zones/layer5", color: "from-rose-900/60 to-indigo-950/80", residents: "카엘루스 · 클라라", desc: "붉은 달 아래 외신의 시선에 맞서 승천자들이 탄생한 처절한 대륙." },
-      { id: "layer6", cat: "layer", name: "제6계층 : 사기와 번영의 대륙", tag: "하위 계층 · 상업/착각", base: "./images/zones/layer6", color: "from-purple-900/60 to-slate-900/80", residents: "녹스", desc: "화려한 황금빛 도시와 교묘한 허영·신용이 모든 힘을 결정짓는 대륙." }
+      { id: "academy", cat: "terminus", name: "초월 아카데미", tag: "0층 · 학원·일상", outerTag: "0층 · 방주 중앙 통제부", img: "https://i.postimg.cc/8CRGD7wn/7fe33bab-953e-4326-af9f-f593354c96e4.webp", residents: "전 학생 · 학장 · 백색 교직원", desc: "강의동, 대도서관, 엘레시스의 의무실, 녹스의 학생회실이 모인 0층 방주의 심장부.", outerDesc: "학장(얼굴 없는 거울)이 초월자들을 격리하고 하위 계층 자원 수확을 총괄하는 최상층 관제 허브.", resource: "순수 아페이론 · 아카데미 크레딧 정산소" },
+      { id: "babel1", cat: "terminus", name: "바벨 1구역 (사이버 네온)", tag: "0층 · 번화가", outerTag: "0층 · 전산·네온 격리구", img: "https://i.postimg.cc/RVhvfVVw/0f419b27-0297-474c-940b-9887deee3618.webp", residents: "이아 · 카엘루스 · 알바생", desc: "24시간 PC방, 심야 카페, 편의점 컵라면과 시끄러운 네온사인이 빛나는 불야성.", outerDesc: "수천만 난민의 백색소음으로 초월자들의 극단적 인지(C)를 억누르는 현대 도시형 노이즈 캔슬링 구역.", resource: "아페이론 회선망 · 심야 편의점 컵라면" },
+      { id: "babel2", cat: "terminus", name: "바벨 2구역 (앤틱 로드)", tag: "0층 · 헌책방·디저트", outerTag: "0층 · 기록·기호품 상권", img: "https://i.postimg.cc/k4wd6L0y/18174017-8f74-4759-91ad-9d8fd23cd031.webp", residents: "무연 · 아르네", desc: "고풍스러운 헌책방과 디저트 숍이 늘어선 거리. 무연의 딸기 케이크 성지.", outerDesc: "하위 계층에서 수확된 희귀 디저트 원료와 멸망 차원의 고서가 유통되는 소비 거점.", resource: "한정판 딸기 케이크 · 고대 차원 서적" },
+      { id: "babel3", cat: "terminus", name: "바벨 3구역 (나루터 상회)", tag: "0층 · 동양 야시장", outerTag: "0층 · 차원 교역 장터", img: "https://i.postimg.cc/hGBFCSgY/deb77bb1-a0f0-4f72-a2dd-dc96fa5e71ef.webp", residents: "은조 · 현오 · 상인들", desc: "각 계층의 희귀 영약과 특산품이 오가는 동양풍 차원 무역 상점가.", outerDesc: "하위 계층에서 캐온 영물·약재·특수 광물이 크레딧으로 환전되는 실물 자원 거래소.", resource: "천년 영물 · 영약 · 국밥" },
+      { id: "junkyard", cat: "terminus", name: "정크 야드", tag: "0층 · 폐기물·고물상", outerTag: "0층 · 멸망 차원 잔해장", img: "https://i.postimg.cc/4ySkwVNw/d4006906-8ef1-4935-a25e-12d452cb8adc.webp", residents: "아치", desc: "망가진 아티팩트와 차원 잔해가 쌓인 곳. 짠돌이 아치가 보물을 캐러 다니는 생활 터전.", outerDesc: "블랭크에 지워지기 직전 겨우 건져 올린 타 차원의 파편과 깨진 아티팩트가 떠밀려 오는 무덤.", resource: "폐기 아티팩트 · 인코델 합금 부품" },
+      { id: "colosseum", cat: "terminus", name: "콜로세움 돔", tag: "0층 · 대련·결투장", outerTag: "0층 · 고출력 압력 배출구", img: "https://i.postimg.cc/vHKbvFcC/2bb835a1-05ea-4b76-abe5-d22f3d7864f8.webp", residents: "미루 · 녹스(수리비 오열)", desc: "고출력 전투 실험이 허용되는 강화 결계 돔. 미루의 홈런에 천장이 자주 날아간다.", outerDesc: "초월자들의 억눌린 파괴 충동과 과잉 아페이론을 안전하게 소모시키기 위해 설계된 격리 아레나.", resource: "전투 관측 데이터 · 학생회 수리비 적자" },
+      { id: "frontline", cat: "terminus", name: "절망의 철책선", tag: "0층 외곽 · 최전선", outerTag: "0층 경계 · 스태틱 침식선", img: "https://i.postimg.cc/YqTBW6sJ/dddd48d5-2a52-4bd5-9ee7-4bc0fdd281b4.webp", residents: "엘시아 · 블랭크 괴수군", desc: "공허(Void)에서 밀려드는 블랭크와 딜리터 위원회의 침식을 막아내는 최후의 방어선.", outerDesc: "철조망 너머는 A = -1의 하얀 무(無)의 폭풍. 의지(C)가 강할수록 존재와 기억이 더 빨리 백지화되는 최전선.", resource: "스태틱 오염 경보 · 방주 외벽 보수 전선" },
+      { id: "layer1", cat: "layer", name: "제1계층 : 백설의 용맥 대륙", tag: "하위 계층 · 설원/용맥", outerTag: "제1계층 · 마나 / 마공학 광맥", img: "https://i.postimg.cc/RFGz6jrz/1004357f-037c-421e-8d6c-07733b70f9d2.webp", residents: "이아", desc: "끝없는 설원과 순백의 용맥이 흐르는 태초의 대륙.", outerDesc: "현지인들은 눈보라 너머 밤하늘을 측량하는 푸른 눈빛을 〈창백한 측량자〉의 신탁으로 두려워한다.", resource: "실물: 미스릴·오리하르콘 / 개념: 연산 잔향" },
+      { id: "layer2", cat: "layer", name: "제2계층 : 백귀야행의 동방 대륙", tag: "하위 계층 · 동양 신화", outerTag: "제2계층 · 요력·주력 / 인과 수확", img: "https://i.postimg.cc/CKH3XWxD/dad50f4f-14ba-43b2-8d82-b5fc8b53fd96.webp", residents: "무연 · 미루 · 아치 · 은조 · 현오", desc: "요괴와 신수, 선인들이 공존하며 영력이 굽이치는 신비로운 동방 대륙.", outerDesc: "백귀가 횡행하는 밤, 하늘에서 떨어지는 여우불·벼락·까치와 까마귀의 계약을 신벌이자 기적으로 숭배한다.", resource: "실물: 천년 영물·약재 / 개념: 업보·원한·보은" },
+      { id: "layer3", cat: "layer", name: "제3계층 : 율법과 심연의 신화계", tag: "상층 · 천익/신화", outerTag: "제3계층 · 신성력·카르마 격전지", base: "./images/zones/layer3", color: "from-amber-900/60 to-purple-950/80", residents: "엘기네 · 엘레시스 · 엘시아", desc: "장엄한 성전과 엄격한 율법이 지배하는 천익종들의 신화 계층.", outerDesc: "고밀도 아페이론이 흐르는 천계와 심연의 대립 무대. 침묵과 영면, 흑백의 지휘가 절대 율법으로 군림한다.", resource: "실물: 성유물·성수 / 개념: 기도·신앙·카르마" },
+      { id: "layer4", cat: "layer", name: "제4계층 : 세계수와 망각의 심해", tag: "중층 · 정령/심해", outerTag: "제4계층 · 정령력 / 서사·정수", base: "./images/zones/layer4", color: "from-sky-900/60 to-emerald-950/80", residents: "벨라 · 아르네", desc: "하늘을 찌르는 세계수와 모든 기억이 가라앉는 망각의 심해가 공존하는 계층.", outerDesc: "세계수 도서관의 서약과 심해 밑바닥 〈검은 고래 신〉의 뒤척임이 대륙 전체의 조류를 바꾼다.", resource: "실물: 세계수 잔가지·근원수 / 개념: 간절한 염원" },
+      { id: "layer5", cat: "layer", name: "제5계층 : 적월과 천문탑의 대륙", tag: "하위 계층 · 승천자", outerTag: "제5계층 · ⚠️ 관측 주의보 구역", base: "./images/zones/layer5", color: "from-rose-900/60 to-indigo-950/80", residents: "카엘루스 · 클라라", desc: "붉은 달 아래 외신의 시선에 맞서 승천자들이 탄생한 처절한 대륙.", outerDesc: "천장의 미세한 균열 너머를 엿본 천문탑 원로들이 미쳐버린 비극의 땅. 감색 코트 사냥꾼과 무신앙 수녀의 탄생지.", resource: "실물: 성진석(별의 재) / ⚠️ 시선 접촉 엄금" },
+      { id: "layer6", cat: "layer", name: "제6계층 : 사기와 번영의 대륙", tag: "하위 계층 · 상업/착각", outerTag: "제6계층 · 마나 / 집단 착각 광산", base: "./images/zones/layer6", color: "from-purple-900/60 to-slate-900/80", residents: "녹스", desc: "화려한 황금빛 도시와 교묘한 허영·신용이 모든 힘을 결정짓는 대륙.", outerDesc: "거대 길드와 왕국이 〈허영의 대현자〉의 신탁 한 줄에 열광하며 막대한 신용과 착각 에너지를 바치는 대륙.", resource: "실물: 황금·교역품 / 개념: 평판·집단 착각" }
     ];
+
+    const CHAR_EXTRA = {
+      ia: { daily: "📍 바벨 1구역 24시 PC방 구석자리", outer: "👁️ 수확: 미스릴·연산 잔향 / 제1계층 관측자" },
+      muyeon: { daily: "📍 바벨 2구역 한정판 딸기 케이크 카페", outer: "👁️ 수확: 업보 결정 / 모순 과부하 사신" },
+      miru: { daily: "📍 콜로세움 돔 (천장 파손 상습범)", outer: "👁️ 수확: 영물·벼락 정수 / 물리 서버 강타" },
+      achi: { daily: "📍 정크 야드 고물상 · 학생회 회계실", outer: "👁️ 수확: 폐기 아티팩트 / 역엔트로피 환원" },
+      eunjo: { daily: "📍 아카데미 의무실 · 바벨 3구역 상회", outer: "👁️ 수확: 보은 인과선 / 치유 불가 우회" },
+      hyeono: { daily: "📍 아카데미 선도부 · 은조 뒤 3m 그림자", outer: "👁️ 수확: 전술 인과 / 은하수 오작교 치환" },
+      elgine: { daily: "📍 아카데미 선도부실 · 중앙 대강당", outer: "👁️ 수확: 카르마·율법 / 반타락 거대 낫" },
+      elesis: { daily: "📍 아카데미 본관 1층 의무실 (홍차 주의)", outer: "👁️ 처치: 안구·스태틱 오염 외과 절제" },
+      elsia: { daily: "📍 절망의 철책선 본부 · 몰래 비빔밥집", outer: "👁️ 임무: 최전선 위상 조율 총사령관" },
+      bella: { daily: "📍 교실 구석 가습기 옆 (18시간 취침)", outer: "👁️ 괴담: 깨어나면 심해 수압 OOM 붕괴" },
+      arne: { daily: "📍 바벨 2구역 헌책방 · 사탕 가게", outer: "👁️ 수확: 세계수 염원 / 서사 SQL 주입" },
+      caelus: { daily: "📍 바벨 1구역 편의점 컵라면 코너", outer: "👁️ 괴담: 제5계층 안과 사건 당사자" },
+      clara: { daily: "📍 아카데미 흡연구역 (관짝 휴대)", outer: "👁️ 위협: 신성·마력 권능 강제 정지" },
+      nox: { daily: "📍 총학생회장실 (수리비 청구서 더미)", outer: "👁️ 수확: 제6계층 맹신·집단 착각 에너지" },
+      redactor: { daily: "📍 절망의 철책선 너머 침투 감시 대상", outer: "👁️ 위협: 존재 기록 ████ 영구 검열" },
+      silence: { daily: "📍 무음 침식 구역 출몰 감시 대상", outer: "👁️ 위협: 모든 파동·기억 0으로 포맷" }
+    };
 
     /* ------------------------------------------------------------------------
        4. DATA: 16 MAIN CHARACTERS (DUAL PERSPECTIVE + AUTO GITHUB SLUG LOADER)
@@ -1306,6 +1577,7 @@
         rosterHint.className = 'text-xs font-medium text-sky-300';
         rosterHint.textContent = '👁️ 현재 [하위 계층 외신 관측] 프로필 표시 중 · 상단 스위치로 [터미너스 일상] 전환';
       }
+      renderZones();
       renderCharacters();
     }
 
@@ -1441,24 +1713,31 @@
        10. RENDER ZONES (13) + LIGHTBOX MODAL
        ------------------------------------------------------------------------ */
     function renderZones() {
-      const list = currentZoneFilter === 'all' ? ZONES : ZONES.filter(z => z.cat === currentZoneFilter);
+      let list = currentZoneFilter === 'all' ? [...ZONES] : ZONES.filter(z => z.cat === currentZoneFilter);
+      if (currentZoneFilter === 'all' && currentMode === 'outer') {
+        list.sort((a, b) => (a.cat === 'layer' ? -1 : 1) - (b.cat === 'layer' ? -1 : 1));
+      }
       document.getElementById('zone-grid').innerHTML = list.map(z => {
         const imgSrc = z.img || (z.base + '.webp');
+        const badgeTag = currentMode === 'outer' ? (z.outerTag || z.tag) : z.tag;
+        const bodyDesc = currentMode === 'outer' ? (z.outerDesc || z.desc) : z.desc;
+        const badgeColor = currentMode === 'outer' ? 'text-sky-300' : 'text-amber-300';
         return `
           <article onclick="openZoneModal('${z.id}')" class="term-card group cursor-pointer overflow-hidden rounded-2xl">
             <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
               <img src="${imgSrc}" data-step="0" ${z.base ? `data-base="${z.base}"` : ''} onerror="handleSmartImgError(this)" alt="${z.name}" loading="lazy"
                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <div class="hidden h-full w-full flex-col items-center justify-center bg-gradient-to-br ${z.color || 'from-slate-800 to-slate-950'} p-4 text-center">
-                <span class="font-mono-code text-xs font-bold text-white/80">${z.tag}</span>
+                <span class="font-mono-code text-xs font-bold text-white/80">${badgeTag}</span>
                 <span class="mt-1 text-base font-black text-white">${z.name}</span>
                 ${z.base ? `<span class="mt-2 rounded bg-black/40 px-2 py-0.5 font-mono-code text-[10px] text-slate-300">${z.base}.webp 대기</span>` : ''}
               </div>
-              <span class="absolute left-3 top-3 rounded-md bg-black/70 px-2.5 py-1 font-mono-code text-[10px] font-semibold text-amber-300 backdrop-blur-sm">${z.tag}</span>
+              <span class="absolute left-3 top-3 rounded-md bg-black/75 px-2.5 py-1 font-mono-code text-[10px] font-semibold ${badgeColor} backdrop-blur-sm">${badgeTag}</span>
             </div>
             <div class="p-4">
               <h3 class="text-sm font-bold text-white transition group-hover:text-amber-300">${z.name}</h3>
-              <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">${z.desc}</p>
+              <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">${bodyDesc}</p>
+              ${currentMode === 'outer' && z.resource ? `<div class="mt-2.5 truncate rounded-lg border border-sky-400/20 bg-sky-950/30 px-2.5 py-1 font-mono-code text-[10px] text-sky-200">📦 ${z.resource}</div>` : ''}
             </div>
           </article>
         `;
@@ -1480,19 +1759,22 @@
       const z = ZONES.find(item => item.id === id);
       if (!z) return;
       const imgSrc = z.img || (z.base + '.webp');
+      const badgeTag = currentMode === 'outer' ? (z.outerTag || z.tag) : z.tag;
+      const bodyDesc = currentMode === 'outer' ? (z.outerDesc || z.desc) : z.desc;
       showModal(`
         <div class="mb-4 overflow-hidden rounded-xl border border-white/10 bg-black/50">
           <img src="${imgSrc}" data-step="0" ${z.base ? `data-base="${z.base}"` : ''} onerror="handleSmartImgError(this)" alt="${z.name}" class="max-h-[45vh] w-full object-cover" />
           <div class="hidden h-48 w-full flex-col items-center justify-center bg-gradient-to-br ${z.color || 'from-slate-800 to-slate-950'} p-6 text-center">
-            <span class="font-mono-code text-xs text-white/70">${z.tag}</span>
+            <span class="font-mono-code text-xs text-white/70">${badgeTag}</span>
             <span class="mt-1 text-xl font-black text-white">${z.name}</span>
           </div>
         </div>
-        <span class="rounded bg-amber-500/20 px-2.5 py-0.5 font-mono-code text-[11px] font-bold text-amber-300">${z.tag}</span>
+        <span class="rounded bg-amber-500/20 px-2.5 py-0.5 font-mono-code text-[11px] font-bold text-amber-300">${badgeTag}</span>
         <h3 class="mt-2 text-xl font-black text-white">${z.name}</h3>
-        <p class="mt-2 text-sm leading-relaxed text-slate-300">${z.desc}</p>
-        <div class="mt-4 rounded-xl bg-black/40 p-3 text-xs text-slate-300">
-          <strong class="text-cyan-300">주요 거주·출몰 인물:</strong> ${z.residents}
+        <p class="mt-2 text-sm leading-relaxed text-slate-300">${bodyDesc}</p>
+        <div class="mt-4 space-y-2 rounded-xl bg-black/40 p-3 text-xs text-slate-300">
+          <div><strong class="text-cyan-300">주요 거주·출몰 인물:</strong> ${z.residents}</div>
+          ${z.resource ? `<div><strong class="text-amber-300">핵심 자원 / 특이사항:</strong> ${z.resource}</div>` : ''}
         </div>
       `);
     }
@@ -1559,6 +1841,7 @@
                 <h3 class="text-base font-bold text-white group-hover:underline">${c.name}</h3>
                 <div class="mt-0.5 text-[11px] font-semibold ${aliasColor}">${alias}</div>
                 <p class="mt-2 text-xs leading-relaxed text-slate-300/90">${blurb}</p>
+                ${CHAR_EXTRA[c.id] ? `<div class="mt-2 truncate rounded-md bg-black/35 px-2 py-1 font-mono-code text-[10px] ${currentMode === 'daily' ? 'text-amber-200/85' : 'text-sky-200/90'}">${currentMode === 'daily' ? CHAR_EXTRA[c.id].daily : CHAR_EXTRA[c.id].outer}</div>` : ''}
               </div>
               <div class="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 font-mono-code text-[10px] text-slate-400">
                 <span>${c.filter}</span>
@@ -1775,7 +2058,94 @@
       }
       document.body.removeChild(ta);
     });
+    /* ------------------------------------------------------------------------
+       14. SECRET 03: 5-CLICK SHATTER EASTER EGG (제12식 : 제3의 해답)
+       ------------------------------------------------------------------------ */
+    let secret03Clicks = 0;
+    let secret03Unlocked = false;
 
+    function playCrackSound(stage) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(620 + stage * 180, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } catch (e) {}
+    }
+
+    function playShatterSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66, 1318.51, 1760].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.025);
+          gain.gain.setValueAtTime(0.06, now + idx * 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.025);
+          osc.stop(now + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    function handleSecret03Click() {
+      if (secret03Unlocked) return;
+      secret03Clicks++;
+
+      const card = document.getElementById('secret-03-card');
+      const svg = document.getElementById('secret-03-crack-svg');
+      const counter = document.getElementById('secret-03-counter');
+      const hint = document.getElementById('secret-03-hint');
+
+      card.classList.remove('crack-shake');
+      void card.offsetWidth;
+      card.classList.add('crack-shake');
+
+      if (secret03Clicks < 5) {
+        svg.style.opacity = '1';
+        const stageEl = document.getElementById('crack-stage-' + secret03Clicks);
+        if (stageEl) stageEl.classList.remove('hidden');
+        playCrackSound(secret03Clicks);
+
+        const hints = [
+          '',
+          '...유리처럼 표면에 가느다란 금이 갔다.',
+          '...노이즈 너머로 오래된 카세트테이프 돌아가는 소리가 들린다.',
+          '...찌라시 껍질이 크게 갈라지고 있다. 조금만 더.',
+          '...경고: 루트 최심부 기밀 임계점. 한 번 더 누르면 깨진다!'
+        ];
+        counter.textContent = secret03Clicks === 4 ? 'CRITICAL 4/5' : `CRACK ${secret03Clicks}/5`;
+        counter.className = secret03Clicks >= 3 ? 'text-cyan-300 font-bold' : 'text-sky-300';
+        hint.textContent = hints[secret03Clicks];
+        hint.className = 'mt-3 font-mono-code text-[10px] text-sky-300/90';
+      } else {
+        secret03Unlocked = true;
+        playShatterSound();
+        svg.style.opacity = '0';
+        document.getElementById('secret-03-rumor').classList.add('hidden');
+        document.getElementById('secret-03-true').classList.remove('hidden');
+        card.classList.remove('border-amber-400/25', 'cursor-pointer');
+        card.classList.add('border-cyan-400/75', 'shadow-[0_0_28px_rgba(34,211,238,0.28)]');
+        showToast('💥 찌라시의 껍질이 깨지며 [제12식 : 제3의 해답]이 해금되었습니다!');
+      }
+    }
     /* Initial Boot */
     runIntroTypewriter();
     updateSimulator();
