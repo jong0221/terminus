@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="daily">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초월 아카데미 : 차원탑 유니버스 // TERMINUS CHRONICLE</title>
+
+  <!-- Google Fonts: Noto Sans KR, Noto Serif KR, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & DUAL PERSPECTIVE THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif KR', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    /* Mode A: 터미너스 일상 (Warm Coffee Amber + Neon Cyan + Cozy Dark Slate) */
+    html[data-mode="daily"] {
+      --bg-primary: #0c1018;
+      --bg-secondary: #131926;
+      --bg-card: rgba(20, 26, 39, 0.8);
+      --bg-card-hover: rgba(28, 36, 54, 0.94);
+      --border-subtle: rgba(245, 158, 11, 0.22);
+      --border-strong: rgba(34, 211, 238, 0.45);
+      --accent-1: #f59e0b;
+      --accent-2: #22d3ee;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --glow-1: rgba(245, 158, 11, 0.16);
+    }
+
+    /* Mode B: 하위 계층 외신 관측 (Obsidian + Deep Indigo + Pale Celestial Cyan) */
+    html[data-mode="outer"] {
+      --bg-primary: #03050b;
+      --bg-secondary: #070b16;
+      --bg-card: rgba(9, 14, 27, 0.86);
+      --bg-card-hover: rgba(14, 21, 40, 0.96);
+      --border-subtle: rgba(125, 211, 252, 0.22);
+      --border-strong: rgba(244, 63, 94, 0.5);
+      --accent-1: #7dd3fc;
+      --accent-2: #f43f5e;
+      --text-primary: #f1f5f9;
+      --text-secondary: #bae6fd;
+      --glow-1: rgba(125, 211, 252, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      transition: background-color 0.6s ease, color 0.6s ease;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--bg-primary);
+      transition: background-color 0.6s ease;
+    }
+
+    .font-serif-kr { font-family: var(--font-serif); }
+    .font-mono-code { font-family: var(--font-mono); }
+
+    /* ==========================================================================
+       2. AMBIENT BACKGROUNDS, FILM GRAIN & CRT SCANLINES
+       ========================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+    }
+
+    .ambient-daily {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(245, 158, 11, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 86% 28%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
+    }
+
+    .ambient-outer {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 82% 76%, rgba(244, 63, 94, 0.1) 0%, transparent 45%),
+        radial-gradient(2px 2px at 18% 28%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1.5px 1.5px at 72% 16%, rgba(125,211,252,0.75), transparent),
+        radial-gradient(1.5px 1.5px at 42% 62%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(2px 2px at 86% 46%, rgba(125,211,252,0.55), transparent),
+        radial-gradient(1px 1px at 12% 82%, rgba(255,255,255,0.5), transparent);
+      opacity: 0;
+    }
+
+    html[data-mode="outer"] .ambient-daily { opacity: 0; }
+    html[data-mode="outer"] .ambient-outer { opacity: 1; }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.055) 0px,
+        rgba(0, 0, 0, 0.055) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.35;
+      transition: opacity 0.5s ease;
+    }
+    html[data-mode="outer"] .scanlines { opacity: 0.58; }
+
+    /* ==========================================================================
+       3. CARDS, ANIMATIONS & INTERACTIVE STATES
+       ========================================================================== */
+    .term-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.35s ease, box-shadow 0.25s ease;
+    }
+    .term-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      box-shadow: 0 12px 32px -12px var(--glow-1);
+    }
+
+    .accent-text-1 { color: var(--accent-1); }
+    .accent-text-2 { color: var(--accent-2); }
+
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .reel-idle { transform-origin: center; animation: spinReel 14s linear infinite; }
+    .reel-playing { transform-origin: center; animation: spinReel 0.42s linear infinite; }
+
+    @keyframes horizonFlash {
+      0% { opacity: 0; transform: scaleX(0.1) scaleY(0.2); }
+      35% { opacity: 1; transform: scaleX(1) scaleY(1); }
+      70% { opacity: 1; transform: scaleX(1) scaleY(18); }
+      100% { opacity: 0; transform: scaleX(1.2) scaleY(60); }
+    }
+    .horizon-flash-active {
+      animation: horizonFlash 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ==========================================================================
+       4. BONUS FORMULA EXPANSION CINEMATIC ANIMATIONS
+       ========================================================================== */
+    @keyframes formulaSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes formulaSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes formulaBurst {
+      0% { opacity: 0; transform: scale(0.35); }
+      28% { opacity: 0.95; transform: scale(1.06); }
+      100% { opacity: 0.28; transform: scale(1.25); }
+    }
+    @keyframes formulaSlash {
+      0% { opacity: 0; transform: scaleX(0) rotate(-3deg); }
+      25% { opacity: 1; transform: scaleX(1.1) rotate(-3deg); }
+      100% { opacity: 0; transform: scaleX(1.3) rotate(-3deg); }
+    }
+    @keyframes formulaEqReveal {
+      0% { opacity: 0; transform: scale(0.76) translateY(12px); filter: blur(10px); }
+      55% { opacity: 1; transform: scale(1.04) translateY(0); filter: blur(0px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+    }
+    @keyframes formulaRingPop {
+      0% { opacity: 0; transform: scale(0.55) rotate(-25deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .formula-spin-cw { transform-origin: 250px 250px; animation: formulaSpinCW 26s linear infinite; }
+    .formula-spin-ccw { transform-origin: 250px 250px; animation: formulaSpinCCW 18s linear infinite; }
+    .formula-burst-anim { animation: formulaBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .formula-slash-anim { animation: formulaSlash 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .formula-eq-anim { animation: formulaEqReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .formula-ring-anim { animation: formulaRingPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .formula-gold-text {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 42%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.8)) drop-shadow(0 0 42px rgba(245, 158, 11, 0.45));
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 0.14em;
+    }
+    .math-frac > span:first-child {
+      border-bottom: 2px solid #fde68a;
+      padding: 0 0.22em 0.08em;
+    }
+    .math-frac > span:last-child {
+      padding: 0.08em 0.22em 0;
+    }
+
+    /* Redacted Secret & Fog of War Blur */
+    .redacted-block { position: relative; overflow: hidden; cursor: pointer; }
+    .redacted-cover { transition: opacity 0.45s ease, transform 0.45s ease; }
+    .redacted-block.revealed .redacted-cover {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+    }
+
+    .fog-blur {
+      filter: blur(14px) brightness(0.45) grayscale(0.5);
+      transform: scale(1.06);
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+    .fog-unlocked .fog-blur {
+      filter: blur(0px) brightness(1) grayscale(0);
+      transform: scale(1);
+    }
+    .fog-overlay { transition: opacity 0.35s ease; }
+    .fog-unlocked .fog-overlay { opacity: 0; pointer-events: none; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(148, 163, 184, 0.22);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--accent-1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Ambient Backgrounds -->
+  <div class="ambient-bg ambient-daily"></div>
+  <div class="ambient-bg ambient-outer"></div>
+  <div class="scanlines"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 right-6 z-50 translate-y-4 rounded-xl border border-amber-400/40 bg-[#101624]/95 px-4 py-3 text-xs font-bold text-amber-200 opacity-0 shadow-2xl backdrop-blur-md transition-all duration-300">
+    ✅ 복사되었습니다!
+  </div>
+
+  <!-- ========================================================================
+       1. ANALOG CASSETTE TAPE BOOTING INTRO (TERMINUS OS)
+       ======================================================================== -->
+  <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#03050b] px-4 py-8 transition-opacity duration-700">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(125,211,252,0.12),transparent_55%)]"></div>
+
+    <!-- Corner SKIP Button -->
+    <button id="btn-skip-intro" type="button" class="absolute right-5 top-5 z-20 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono-code text-[11px] text-slate-400 transition hover:border-white/35 hover:text-white">
+      SKIP ⏭
+    </button>
+
+    <!-- White-Gold Horizon Flash -->
+    <div id="horizon-flash" class="pointer-events-none fixed inset-x-0 top-1/2 z-50 hidden h-1.5 -translate-y-1/2 bg-gradient-to-r from-amber-200 via-white to-amber-200 shadow-[0_0_60px_25px_rgba(255,244,214,0.95)]"></div>
+
+    <div class="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-950/30 px-4 py-1.5 font-mono-code text-xs tracking-widest text-sky-300">
+        <span class="h-2 w-2 animate-pulse rounded-full bg-sky-400"></span>
+        TERMINUS OS // ROOT ARCHIVE ACCESS
+      </div>
+
+      <!-- Typewriter-style Tragic Quote (Unspoiled) -->
+      <blockquote id="intro-quote" class="font-serif-kr mb-8 min-h-[76px] max-w-xl text-base leading-relaxed text-slate-200/95 sm:text-lg md:text-xl"></blockquote>
+
+      <!-- Interactive Cassette Deck -->
+      <div class="w-full max-w-md rounded-2xl border border-amber-500/30 bg-[#0e1320]/95 p-5 shadow-[0_0_55px_rgba(245,158,11,0.12)]">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-amber-300/80">
+          <span>SIDE A // NOISE CANCELING</span>
+          <span>60 MIN · TYPE II</span>
+        </div>
+
+        <div class="relative mx-auto mb-4 rounded-xl border border-slate-700/80 bg-[#171e2e] p-4">
+          <div class="mb-3 rounded bg-amber-500/15 px-3 py-1.5 text-center font-mono-code text-xs font-semibold tracking-wide text-amber-300">
+            제0식 : 일상의 기록 [PLAY]
+          </div>
+
+          <div class="flex items-center justify-center gap-6 rounded-lg border border-slate-700 bg-[#0a0d16] px-4 py-3">
+            <!-- Left Reel -->
+            <svg class="h-12 w-12 text-amber-400/90" viewBox="0 0 64 64" fill="none">
+              <g id="reel-left" class="reel-idle">
+                <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.5"/>
+                <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.5"/>
+                <circle cx="32" cy="32" r="5" fill="currentColor"/>
+                <line x1="32" y1="18" x2="32" y2="27" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="20" y1="39" x2="27" y2="35" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="44" y1="39" x2="37" y2="35" stroke="currentColor" stroke-width="2.5"/>
+              </g>
+            </svg>
+
+            <div class="flex flex-col items-center gap-1">
+              <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-800">
+                <div id="tape-progress" class="h-full w-1/3 rounded-full bg-gradient-to-r from-amber-500 to-cyan-400 transition-all duration-700"></div>
+              </div>
+              <span id="tape-status" class="font-mono-code text-[10px] text-slate-400">STANDBY</span>
+            </div>
+
+            <!-- Right Reel -->
+            <svg class="h-12 w-12 text-cyan-400/90" viewBox="0 0 64 64" fill="none">
+              <g id="reel-right" class="reel-idle">
+                <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.5"/>
+                <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.5"/>
+                <circle cx="32" cy="32" r="5" fill="currentColor"/>
+                <line x1="32" y1="18" x2="32" y2="27" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="20" y1="39" x2="27" y2="35" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="44" y1="39" x2="37" y2="35" stroke="currentColor" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <button id="btn-play-tape" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] transition hover:brightness-110 active:scale-[0.98]">
+          <span class="text-base">▶</span>
+          <span>PLAY · 아르케의 지붕 통과하기</span>
+        </button>
+      </div>
+
+      <p id="boot-message" class="mt-5 h-5 font-mono-code text-xs tracking-wider text-amber-200 opacity-0 transition-opacity duration-300">
+        아르케의 지붕 통과 · NOISE CANCELING ENGAGED...
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. PERSISTENT STICKY HEADER & DUAL PERSPECTIVE TOGGLE
+       ======================================================================== -->
+  <header id="main-navbar" class="sticky top-0 z-30 border-b border-white/10 bg-[#0c1018]/85 backdrop-blur-xl transition-colors duration-500">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-400/40 bg-amber-500/15 font-mono-code text-xs font-bold accent-text-1">
+          T0
+        </div>
+        <div>
+          <div class="text-sm font-black tracking-tight text-white">초월 아카데미</div>
+          <div class="font-mono-code text-[10px] tracking-widest text-slate-400">THE LAYERED ARK</div>
+        </div>
+      </a>
+
+      <!-- Anchor Navigation (Desktop) -->
+      <nav class="hidden items-center gap-5 text-xs font-medium text-slate-300 xl:flex">
+        <a href="#world" class="transition hover:text-white">① 세계관·차원탑</a>
+        <a href="#zones" class="transition hover:text-white">② 구역·계층(13)</a>
+        <a href="#characters" class="transition hover:text-white">③ 16인·생태계</a>
+        <a href="#weapons" class="transition hover:text-white">④ 무기 도감(47)</a>
+        <a href="#secrets" class="transition hover:text-white">⑤ 기밀·자캐</a>
+      </nav>
+
+      <!-- Right Controls: Dual Toggle + Eden CTA + Replay -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center rounded-full border border-white/15 bg-black/45 p-1 text-xs font-bold">
+          <button id="mode-btn-daily" type="button" class="flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1.5 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.4)] transition-all">
+            <span>☕</span>
+            <span class="hidden sm:inline">터미너스 일상</span>
+            <span class="sm:hidden">일상</span>
+          </button>
+          <button id="mode-btn-outer" type="button" class="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-slate-400 transition-all hover:text-sky-300">
+            <span>👁️</span>
+            <span class="hidden sm:inline">하위 계층 (외신)</span>
+            <span class="sm:hidden">외신</span>
+          </button>
+        </div>
+
+        <button id="btn-replay-header" type="button" title="테이프 인트로 다시 보기" class="hidden h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-xs text-slate-300 transition hover:border-amber-400/50 hover:text-amber-300 sm:flex">
+          📼
+        </button>
+
+        <a href="https://www.eden-chat.com/works/711f5bfe-5a46-4be3-a2aa-1a023b73cc81" target="_blank" rel="noopener noreferrer"
+           class="hidden items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:brightness-110 md:inline-flex">
+          <span>에덴에서 플레이</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Nav Strip -->
+    <div class="flex gap-2 overflow-x-auto border-t border-white/5 px-4 py-2 text-[11px] font-medium text-slate-300 xl:hidden">
+      <a href="#world" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">① 세계관</a>
+      <a href="#zones" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">② 구역(13)</a>
+      <a href="#characters" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">③ 16인·생태계</a>
+      <a href="#weapons" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">④ 무기(47)</a>
+      <a href="#secrets" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">⑤ 기밀·자캐</a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main id="top" class="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:pt-14">
+
+    <!-- HERO SECTION -->
+    <section class="relative mb-20 flex flex-col items-center text-center">
+      <div id="hero-badge" class="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-4 py-1.5 font-mono-code text-xs font-semibold text-amber-300 transition-all duration-500">
+        <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+        <span>[0층 방주 · 일상의 노이즈 캔슬링 가동 중]</span>
+      </div>
+
+      <h1 class="mb-2 text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl">초월 아카데미</h1>
+      <p class="font-mono-code mb-7 text-xs tracking-[0.25em] accent-text-2 sm:text-sm">
+        TRANSCENDENCE ACADEMY : THE LAYERED ARK
+      </p>
+
+      <div class="term-card mb-7 w-full max-w-3xl rounded-2xl p-6 sm:p-8">
+        <p id="hero-quote" class="text-lg font-medium leading-relaxed text-slate-100 transition-all duration-500 sm:text-2xl">
+          “네가 마시는 그 커피 한 잔과 시끄러운 네온사인이,<br class="hidden sm:inline" />
+          멸망한 우주에서 건져 올린 마지막 기적이다.”
+        </p>
+        <p id="hero-subnote" class="mt-3 font-mono-code text-xs text-slate-400">
+          — 메트로폴리스 터미너스 · 바벨 1구역 심야 카페 단말기 기록
+        </p>
+      </div>
+
+      <div class="mb-8 flex flex-wrap justify-center gap-2.5">
+        <span class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200">👥 16인 풀 로스터 + 생태계</span>
+        <span class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200">⚔️ 안개 무기 도감 47종</span>
+        <span class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200">🗺️ 구역·계층 갤러리 13종</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="https://www.eden-chat.com/works/711f5bfe-5a46-4be3-a2aa-1a023b73cc81" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110">
+          <span>에덴에서 플레이하기</span>
+          <span>↗</span>
+        </a>
+        <a href="#weapons" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">
+          <span>⚔️ 무기 도감 47종 보기</span>
+        </a>
+        <button id="btn-replay-hero" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-4 py-3.5 text-xs font-medium text-slate-400 transition hover:border-amber-400/40 hover:text-amber-300">
+          <span>📼 테이프 인트로</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION ①: 세계관 & 차원탑 (#world)
+         ====================================================================== -->
+    <section id="world" class="mb-24 scroll-mt-28">
+      <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1">SECTION 01 // WORLD & PHYSICS</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">① 세계관 & 차원탑 역학</h2>
+        </div>
+        <p class="text-xs text-slate-400 sm:text-sm">4단 적층 방주 구조, 유리 멘탈(사상전) 공식, 3파전 구도</p>
+      </div>
+
+      <!-- 4-Tier Ark + E = A·C² Simulator -->
+      <div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- 4-Tier Vertical Diagram -->
+        <div class="term-card rounded-2xl p-6 lg:col-span-7">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">🗼 4단 적층 방주 (차원탑) 구조도</h3>
+            <span class="font-mono-code text-[11px] text-slate-400">계층 클릭 시 상세 열람</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <button type="button" data-tier="void" class="ark-tier-btn w-full rounded-xl border border-rose-500/35 bg-rose-950/25 p-3.5 text-left transition hover:border-rose-400">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-rose-300">탑 바깥 · 공허 (Void)</span>
+                <span class="font-mono-code text-xs text-rose-400">A = -1, E = -C²</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-300">스태틱(Static) 침식 영역 · 블랭크 & 딜리터 위원회 (수장 NULL)</p>
+            </button>
+
+            <button type="button" data-tier="floor0" class="ark-tier-btn ring-2 ring-white/50 w-full rounded-xl border border-amber-400/60 bg-amber-500/15 p-3.5 text-left transition">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-amber-300">0층 · 최상층 허브 (방주 / 터미너스)</span>
+                <span class="font-mono-code text-xs text-cyan-300">E = A · C²</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-200">순수 아페이론 · 노이즈 캔슬링 구역 · 메트로폴리스 터미너스 & 초월 아카데미</p>
+            </button>
+
+            <button type="button" data-tier="upper" class="ark-tier-btn w-full rounded-xl border border-sky-400/25 bg-sky-950/20 p-3.5 text-left transition hover:border-sky-400">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-sky-300">상층 · 신화 / 개념 계층</span>
+                <span class="font-mono-code text-xs text-sky-400">고밀도 E = A · C²</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-300">천익종, 마각종, 고위 정령, 상위 요괴 등 신화적 초월 종족의 본거지</p>
+            </button>
+
+            <button type="button" data-tier="lower" class="ark-tier-btn w-full rounded-xl border border-emerald-400/25 bg-emerald-950/20 p-3.5 text-left transition hover:border-emerald-400">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-emerald-300">하~중층 · 독립 대륙 계층 (제1~6+α계층)</span>
+                <span class="font-mono-code text-xs text-emerald-400">E = A(τ) · C</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-300">로컬 변환 에너지(마나·영력·성력) · 장르 무제한 확장 샌드박스</p>
+            </button>
+          </div>
+
+          <div id="ark-detail-box" class="mt-4 rounded-xl border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-slate-300">
+            <strong class="text-amber-300">[0층 · 최상층 허브]</strong> 태초의 방주 지붕 바로 아래 위치한 최후의 안전 구역입니다. 아카데미와 터미너스 전역에 ‘일상의 노이즈 캔슬링’이 걸려 있어 외신급 학생들이 컵라면을 먹고 기숙사비를 걱정하는 기적 같은 평온이 유지됩니다.
+          </div>
+        </div>
+
+        <!-- E = A · C² Simulator -->
+        <div class="term-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
+          <div>
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">⚡ E = A · C² 유리 멘탈 시뮬레이터</h3>
+              <span class="font-mono-code text-[11px] accent-text-2">APEIRON LAB</span>
+            </div>
+            <p class="mb-4 text-xs leading-relaxed text-slate-400">
+              출력(E)은 환경 상수(A)와 술자의 인지·멘탈 강도(C)의 제곱에 비례합니다. 타인 치유 시 외부 아페이론을 해킹으로 판정하는 <strong>인지 거부 반응</strong> 때문에 각자의 자가 회복 엔진이 필수입니다.
+            </p>
+
+            <div class="mb-4">
+              <label class="mb-2 block text-xs font-semibold text-slate-300">환경 상수 (A)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="sim-a-pos" type="button" class="rounded-lg border border-cyan-400 bg-cyan-500/20 px-3 py-2 font-mono-code text-xs font-bold text-cyan-200 transition">
+                  +1.0 정상 공간
+                </button>
+                <button id="sim-a-neg" type="button" class="rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono-code text-xs font-semibold text-slate-400 transition hover:border-rose-400/50">
+                  -1.0 스태틱 오염
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="mb-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-300">인지 / 멘탈 강도 (C)</span>
+                <span id="sim-c-val" class="font-mono-code font-bold accent-text-1">2.0</span>
+              </div>
+              <input id="sim-c-slider" type="range" min="0.0" max="10.0" step="0.1" value="2.0" class="w-full" />
+              <div class="mt-1 flex justify-between font-mono-code text-[10px] text-slate-500">
+                <span>0.0 (깡통)</span>
+                <span>3.0 (평시)</span>
+                <span>7.0 (Zone)</span>
+                <span>10.0 (EX)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-black/45 p-4">
+            <div class="flex items-baseline justify-between">
+              <span class="font-mono-code text-xs text-slate-400">OUTPUT E =</span>
+              <span id="sim-e-val" class="font-mono-code text-2xl font-black text-cyan-300">+4.00</span>
+            </div>
+            <div class="my-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="sim-gauge" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-cyan-400 transition-all duration-200" style="width: 12%;"></div>
+            </div>
+            <div id="sim-status" class="rounded-lg bg-cyan-500/15 px-3 py-2 text-xs font-medium text-cyan-200">
+              ✅ 평시 출력 : 안정적인 아카데미 일상 및 기본 술식 운용
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Faction Overview + Outer God Highlight Box -->
+      <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div class="term-card rounded-2xl p-5">
+          <div class="mb-1.5 font-mono-code text-[11px] font-bold text-amber-300">FACTION 01 // 온건파</div>
+          <h3 class="text-sm font-bold text-white">초월 아카데미 & 터미너스</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">학장(얼굴 없는 거울)과 학생들이 모인 방주의 수호자들. 불완전하더라도 소중한 일상과 커피 한 잔의 온기를 지켜내려 합니다.</p>
+        </div>
+        <div class="term-card rounded-2xl border-rose-500/25 p-5">
+          <div class="mb-1.5 font-mono-code text-[11px] font-bold text-rose-400">FACTION 02 // 강경파</div>
+          <h3 class="text-sm font-bold text-white">블랭크 & 딜리터 위원회</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">수장 NULL과 집행관 레닥터·사일런스. 고통과 모순으로 가득한 차원탑을 완전히 백지화(포맷)하여 영원한 무음의 안식을 내리려 합니다.</p>
+        </div>
+        <div class="term-card rounded-2xl border-sky-400/25 p-5">
+          <div class="mb-1.5 font-mono-code text-[11px] font-bold text-sky-300">FACTION 03 // 순수 재앙</div>
+          <h3 class="text-sm font-bold text-white">안티히어로 & 변칙 승천자</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">어느 편에도 완전히 속하지 않고 자신의 신념·복수·생존을 위해 움직이는 규격 외 존재들. 때로는 아카데미의 아군이, 때로는 최대의 변수가 됩니다.</p>
+        </div>
+      </div>
+
+      <!-- Highlight Box: Resource Depletion / 3 Shackles / Layer 5 Eye Incident -->
+      <div class="mb-6 rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/35 via-[#0e1320] to-sky-950/25 p-5 sm:p-6">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-white sm:text-base">👁️ 상위 차원 자원 고갈 · 3중 물리 족쇄 & 제5계층 안과 사건</h3>
+          <span class="rounded bg-rose-500/20 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-rose-300">ACADEMY OFFICIAL WARNING</span>
+        </div>
+        <p class="mb-4 text-xs leading-relaxed text-slate-300">
+          상위 차원의 실물·개념 자원이 고갈되어 학생들은 하위 계층으로 파견되지만, <strong>① 대역폭 한계(OOM) ② 디버프 목걸이 강제 하향 압축(최대 A급) ③ 블랭크 오류 경보</strong>라는 3중 족쇄에 묶여 있습니다.
+        </p>
+        <div class="rounded-xl border border-rose-500/35 bg-black/45 p-3.5 text-xs text-rose-200">
+          <strong>⚠️ [공식 괴담 공지 · 제5계층 안과 사건]</strong> “파견 학생은 제5계층 감색 코트 필멸자(카엘루스)와 시선 접촉을 엄금합니다. 밤하늘 너머에서 내려다보다 시선을 베여 발생한 안구 손상에 대해서는 아카데미 산재 및 크레딧 보전이 일절 불가합니다.”
+        </div>
+      </div>
+
+      <!-- BONUS EXTRA: Lightweight Side-Story Formula Expansion Corner -->
+      <div class="rounded-2xl border border-dashed border-amber-400/25 bg-black/25 p-5 backdrop-blur-sm">
+        <div class="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <div class="inline-flex items-center gap-2">
+              <span class="rounded bg-amber-500/15 px-2 py-0.5 font-mono-code text-[10px] font-bold text-amber-300">BONUS EXTRA</span>
+              <h3 class="text-sm font-bold text-slate-200">✨ 외전 · 초월기 수식 현현 로그 (연출용)</h3>
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400">
+              메인 세계관 법칙은 <span class="font-mono-code text-cyan-300">E = A · C²</span> 하나로 완결됩니다. 아래는 각 캐릭터의 고유 인지를 수식 연출로 즐겨보는 가벼운 보너스 코너입니다. 카드를 클릭해 보세요!
+            </p>
+          </div>
+          <span class="font-mono-code text-[10px] text-amber-300/75">CLICK TO EXPAND ✦</span>
+        </div>
+
+        <div id="bonus-formula-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION ②: 구역 & 계층 갤러리 13종 (#zones)
+         ====================================================================== -->
+    <section id="zones" class="mb-24 scroll-mt-28">
+      <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1">SECTION 02 // ZONES & LAYERS GALLERY</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">② 구역 & 계층 갤러리 (13종)</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-zone-filter="all" class="zone-filter-btn rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition">전체 (13)</button>
+          <button type="button" data-zone-filter="terminus" class="zone-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">터미너스 7구역</button>
+          <button type="button" data-zone-filter="layer" class="zone-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">하위 차원 6계층</button>
+        </div>
+      </div>
+
+      <div id="zone-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION ③: 16인 풀 로스터 & 공용 생태계 (#characters)
+         ====================================================================== -->
+    <section id="characters" class="mb-24 scroll-mt-28">
+      <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1">SECTION 03 // FULL ROSTER & ECOSYSTEM</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">③ 16인 풀 로스터 & 공용 생태계</h2>
+        </div>
+        <p id="roster-mode-hint" class="text-xs font-medium text-amber-300">
+          ☕ 현재 [터미너스 일상] 프로필 표시 중 · 상단 스위치로 [외신 관측] 전환
+        </p>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="mb-6 flex flex-wrap gap-2">
+        <button type="button" data-char-filter="all" class="char-filter-btn rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition">전체 (16)</button>
+        <button type="button" data-char-filter="제1계층" class="char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">제1계층</button>
+        <button type="button" data-char-filter="제2계층" class="char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">제2계층</button>
+        <button type="button" data-char-filter="제3계층" class="char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">제3계층</button>
+        <button type="button" data-char-filter="제4계층" class="char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">제4계층</button>
+        <button type="button" data-char-filter="제5계층" class="char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">제5계층</button>
+        <button type="button" data-char-filter="제6계층" class="char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10">제6계층</button>
+        <button type="button" data-char-filter="딜리터 위원회" class="char-filter-btn rounded-full border border-rose-500/30 bg-rose-950/30 px-3.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-900/40">딜리터 위원회</button>
+        <button type="button" data-char-filter="ecosystem" class="char-filter-btn rounded-full border border-cyan-400/30 bg-cyan-950/30 px-3.5 py-1.5 text-xs font-medium text-cyan-200 transition hover:bg-cyan-900/40">🏛️ 운영진·모브 생태계 (12)</button>
+      </div>
+
+      <!-- 16 Characters Grid -->
+      <div id="char-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+      <!-- Ecosystem Grid (Hidden unless 'ecosystem' filter selected) -->
+      <div id="eco-grid" class="hidden grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION ④: 안개(Fog of War) 무기 도감 47종 (#weapons)
+         ====================================================================== -->
+    <section id="weapons" class="mb-24 scroll-mt-28">
+      <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest accent-text-1">SECTION 04 // FOG OF WAR WEAPON CODEX</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">④ 안개 무기 도감 (47종)</h2>
+        </div>
+        <button id="btn-toggle-spoilers" type="button" class="inline-flex items-center gap-2 self-start rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-500/25 sm:self-auto">
+          <span>🔓 전체 스포일러 해제</span>
+        </button>
+      </div>
+
+      <!-- Character Selector Bar -->
+      <div id="weapon-owner-bar" class="mb-6 flex flex-wrap gap-2"></div>
+
+      <!-- Weapons Grid -->
+      <div id="weapon-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION ⑤: 기밀 검열 아카이브 & 자캐 치트시트 (#secrets)
+         ====================================================================== -->
+    <section id="secrets" class="scroll-mt-28">
+      <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest text-rose-400">SECTION 05 // CLASSIFIED ARCHIVE & OC GUIDE</span>
+          <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">⑤ 기밀 검열 아카이브 & 자캐 치트시트</h2>
+        </div>
+        <p class="text-xs text-slate-400 sm:text-sm">검열된 카드를 클릭해 관측(해제)할 수 있습니다.</p>
+      </div>
+
+      <!-- 5 Redacted Deep Lore Secrets -->
+      <div class="mb-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[기밀 01 // ROOT MYTH]</div>
+          <h3 class="mb-2.5 text-sm font-bold text-white">태초의 백룡 아르케의 희생</h3>
+          <div class="relative min-h-[128px]">
+            <blockquote class="mb-2 border-l-2 border-rose-400/70 pl-2.5 font-serif-kr text-[11px] italic leading-relaxed text-rose-100">
+              “신은 너희를 미워해서 침묵한 것이 아니다. 하늘을 떠받치던 어미는 스스로를 태워 지붕이 되었고, 지붕 위에 남은 신들은 살아남기 위해 오늘도 너희의 밤하늘 너머에서 시선을 내리꽂을 뿐이다.”
+            </blockquote>
+            <p class="text-xs leading-relaxed text-slate-300">공허가 태초의 우주를 집어삼킬 때, 최초의 백룡 아르케는 남은 생명들을 지키기 위해 스스로를 태워 0층 방주의 ‘지붕’이 되었습니다. 우리가 마시는 커피 한 잔은 그녀의 희생 위에 떠 있습니다.</p>
+            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/40 bg-[#070a12]/95 p-3 text-center">
+              <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨</span>
+              <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[기밀 02 // CAMPUS STAFF]</div>
+          <h3 class="mb-2.5 text-sm font-bold text-white">백색 교직원의 진실</h3>
+          <div class="relative min-h-[128px]">
+            <p class="text-xs leading-relaxed text-slate-300">무표정하게 행정을 처리하는 백색 교직원들은 사실 멸망한 이전 차원들에서 가까스로 탈출한 난민 생존자들입니다. 다시는 세계가 무너지지 않도록 스스로 방주의 톱니바퀴가 되기를 택했습니다.</p>
+            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/40 bg-[#070a12]/95 p-3 text-center">
+              <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨</span>
+              <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 font-mono-code text-[10px] text-cyan-400">[기밀 03 // EX GENESIS]</div>
+          <h3 class="mb-2.5 text-sm font-bold text-white">이아 제12식 메타-파라다임 4대 고리</h3>
+          <div class="relative min-h-[128px]">
+            <p class="text-xs leading-relaxed text-slate-300">타인의 자아를 강제로 덮어쓰지 않고 본래의 균형을 되찾아 주는 규격 외 창세 권능. <strong>존엄(인간) · 세계(환경) · 항상성(건강) · 수호(간호)</strong>의 4대 고리로 인지 거부 반응을 초월합니다.</p>
+            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-cyan-400/40 bg-[#070a12]/95 p-3 text-center">
+              <span class="font-mono-code text-xs font-bold text-cyan-300">████████ 검열됨</span>
+              <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="term-card redacted-block rounded-2xl p-5" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 font-mono-code text-[10px] text-rose-400">[기밀 04 // VOID LEADER]</div>
+          <h3 class="mb-2.5 text-sm font-bold text-white">공석의 왕좌 (NULL)의 정체</h3>
+          <div class="relative min-h-[104px]">
+            <p class="text-xs leading-relaxed text-slate-300">블랭크와 딜리터 위원회의 정점. 존재 자체가 ‘정의되지 않은 빈 값’이며, 모순과 고통이 반복되는 차원탑을 완전히 포맷(백지화)해 영원한 무(無)의 안식을 내리려 합니다.</p>
+            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-rose-500/40 bg-[#070a12]/95 p-3 text-center">
+              <span class="font-mono-code text-xs font-bold text-rose-400">████████ 검열됨</span>
+              <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="term-card redacted-block rounded-2xl p-5 md:col-span-2" onclick="this.classList.toggle('revealed')">
+          <div class="mb-1.5 font-mono-code text-[10px] text-amber-400">[기밀 05 // COMEDY INCIDENT]</div>
+          <h3 class="mb-2.5 text-sm font-bold text-white">호야의 마일리지 통장 조작 사건</h3>
+          <div class="relative min-h-[104px]">
+            <p class="text-xs leading-relaxed text-slate-300">미루가 콜로세움 돔 뚜껑을 날릴 때마다 발동하는 EX 병기 ‘VIP 마일리지 가불 : 뇌전 승천검’의 배후에는, 사실 아기 백호 호야가 녹스 회장의 행정 단말기에 몰래 발도장을 찍어 마일리지를 무단 증액한 전설적인 횡령 사건이 숨어 있습니다.</p>
+            <div class="redacted-cover absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-amber-400/40 bg-[#070a12]/95 p-3 text-center">
+              <span class="font-mono-code text-xs font-bold text-amber-300">████████ 검열됨</span>
+              <span class="mt-1 text-[10px] text-slate-400">클릭하여 [관측하기]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Minute OC Creation Guide & Copyable Template -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="space-y-3 lg:col-span-5">
+          <div class="term-card rounded-xl p-4">
+            <div class="font-mono-code text-xs font-bold accent-text-1">STEP 01 · 합류 루트 5택</div>
+            <p class="mt-1 text-xs text-slate-300">① 기존 1~6계층 출신 ② 나만의 신규 계층(장르 무제한) ③ 하위 계층 승천자 ④ 터미너스 토박이 ⑤ 자발적 블랭크 / 딜리터 동조자</p>
+          </div>
+          <div class="term-card rounded-xl p-4">
+            <div class="font-mono-code text-xs font-bold accent-text-1">STEP 02 · 고유 인지 필터 + 유리 멘탈 약점</div>
+            <p class="mt-1 text-xs text-slate-300">세계를 해석하는 나만의 렌즈와 멘탈(C)이 무너지는 트리거를 설정합니다.</p>
+          </div>
+          <div class="term-card rounded-xl p-4">
+            <div class="font-mono-code text-xs font-bold accent-text-1">STEP 03 · 자가 회복 + 시스템 에러 초월기</div>
+            <p class="mt-1 text-xs text-slate-300">타인 치유가 불가하므로 본인만의 회복 방식과 임계점(Zone) 필살기를 정합니다.</p>
+          </div>
+          <div class="term-card rounded-xl p-4">
+            <div class="font-mono-code text-xs font-bold accent-text-1">STEP 04 · 터미너스 일상 갭모에</div>
+            <p class="mt-1 text-xs text-slate-300">하위 계층에선 외신이지만, 터미너스에선 뭘 좋아하는지(야식·알바·기숙사비 등) 한 스푼!</p>
+          </div>
+        </div>
+
+        <div class="term-card flex flex-col rounded-2xl p-5 lg:col-span-7">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <span class="font-mono-code text-xs font-bold text-slate-300">📄 복붙용 자캐 시트 템플릿 (Markdown)</span>
+            <button id="btn-copy-template" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition hover:brightness-110">
+              <span>📋 템플릿 복사</span>
+            </button>
+          </div>
+          <pre id="oc-template-text" class="flex-1 overflow-x-auto rounded-xl border border-white/10 bg-black/50 p-4 font-mono-code text-xs leading-relaxed text-slate-200"># [이름 / 이명]
+- **출신 계층 / 합류 루트:** (예: 제2계층 / 신규 계층 / 승천자 / 딜리터 동조자)
+- **종족 및 외형:** 
+- **등급 (평시 ➔ 각성):** (예: B급 ➔ S급)
+- **고유 인지 필터:** (세계를 어떻게 해석해 아페이론을 다루는가?)
+- **유리 멘탈 약점 (C 급락 조건):** 
+- **자가 회복 방식:** 
+- **대표 무장 & 초월기:** 
+- **터미너스 일상 포인트 (갭모에):** (좋아하는 구역, 간식, 고민 등)
+- **대표 대사:** ""</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/10 bg-black/45 py-8 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-7xl px-4">
+      <p class="font-mono-code text-slate-400">TRANSCENDENCE ACADEMY : TERMINUS CHRONICLE</p>
+      <p class="mt-1.5">“네가 마시는 그 커피 한 잔과 시끄러운 네온사인이, 멸망한 우주에서 건져 올린 마지막 기적이다.”</p>
+      <div class="mt-4 flex flex-wrap justify-center gap-4">
+        <button type="button" onclick="openIntroOverlay()" class="text-amber-400/80 underline underline-offset-4 hover:text-amber-300">📼 테이프 인트로 다시 보기</button>
+        <a href="https://www.eden-chat.com/works/711f5bfe-5a46-4be3-a2aa-1a023b73cc81" target="_blank" rel="noopener noreferrer" class="text-cyan-400/80 underline underline-offset-4 hover:text-cyan-300">에덴 작품 바로가기 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- UNIVERSAL DETAIL / LIGHTBOX MODAL -->
+  <div id="universal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#0f1523] p-5 shadow-2xl sm:p-6">
+      <button id="modal-close-btn" type="button" class="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-slate-200 transition hover:bg-white/20 hover:text-white">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FULLSCREEN GOLDEN FORMULA EXPANSION OVERLAY (BONUS EXTRA)
+       ======================================================================== -->
+  <div id="formula-overlay" class="fixed inset-0 z-50 hidden cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#030408]/95 px-4 backdrop-blur-md">
+    <!-- Radial Golden Burst -->
+    <div id="formula-burst" class="pointer-events-none absolute h-[75vmin] w-[75vmin] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.45)_0%,rgba(245,158,11,0.12)_42%,transparent_72%)]"></div>
+
+    <!-- Horizontal Golden Slash Beam -->
+    <div id="formula-slash" class="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-gradient-to-r from-transparent via-amber-200 to-transparent shadow-[0_0_50px_14px_rgba(251,191,36,0.85)]"></div>
+
+    <!-- Rotating Golden Geometric Magic Circle (SVG) -->
+    <svg id="formula-circle" class="pointer-events-none absolute h-[min(86vw,560px)] w-[min(86vw,560px)] opacity-80" viewBox="0 0 500 500" fill="none">
+      <defs>
+        <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Outer Clockwise Ring -->
+      <g class="formula-spin-cw" filter="url(#goldGlow)" stroke="#fbbf24">
+        <circle cx="250" cy="250" r="232" stroke-width="1.5" stroke-opacity="0.7" />
+        <circle cx="250" cy="250" r="220" stroke-width="1" stroke-dasharray="6 8" stroke-opacity="0.85" />
+        <circle cx="250" cy="250" r="196" stroke-width="2" stroke-opacity="0.55" />
+        <line x1="250" y1="10" x2="250" y2="36" stroke-width="2" />
+        <line x1="250" y1="464" x2="250" y2="490" stroke-width="2" />
+        <line x1="10" y1="250" x2="36" y2="250" stroke-width="2" />
+        <line x1="464" y1="250" x2="490" y2="250" stroke-width="2" />
+        <rect x="111" y="111" width="278" height="278" stroke-width="1.2" stroke-opacity="0.45" />
+        <rect x="111" y="111" width="278" height="278" transform="rotate(45 250 250)" stroke-width="1.2" stroke-opacity="0.45" />
+      </g>
+
+      <!-- Inner Counter-Clockwise Geometry -->
+      <g class="formula-spin-ccw" filter="url(#goldGlow)" stroke="#fde68a">
+        <circle cx="250" cy="250" r="158" stroke-width="1.4" stroke-dasharray="14 6 3 6" stroke-opacity="0.75" />
+        <polygon points="250,96 383,327 117,327" stroke-width="1.4" stroke-opacity="0.55" />
+        <polygon points="250,404 117,173 383,173" stroke-width="1.4" stroke-opacity="0.55" />
+        <circle cx="250" cy="250" r="112" stroke-width="1" stroke-opacity="0.5" />
+        <line x1="88" y1="250" x2="412" y2="250" stroke-width="0.9" stroke-dasharray="4 4" stroke-opacity="0.4" />
+        <line x1="250" y1="88" x2="250" y2="412" stroke-width="0.9" stroke-dasharray="4 4" stroke-opacity="0.4" />
+      </g>
+    </svg>
+
+    <!-- Foreground Equation & Lore Box -->
+    <div id="formula-content" class="relative z-10 flex max-w-3xl flex-col items-center text-center">
+      <div id="formula-tag" class="mb-3 rounded-full border border-amber-300/45 bg-amber-500/15 px-4 py-1 font-mono-code text-[11px] font-bold tracking-[0.22em] text-amber-200"></div>
+      <div id="formula-equation" class="formula-gold-text font-serif-kr my-3 select-none text-3xl font-black italic tracking-wide sm:text-5xl md:text-6xl"></div>
+      <h3 id="formula-title" class="mt-3 text-base font-bold text-white sm:text-xl"></h3>
+      <p id="formula-desc" class="mt-2 max-w-xl text-xs leading-relaxed text-amber-100/85 sm:text-sm"></p>
+      <button id="formula-close-btn" type="button" class="mt-7 rounded-full border border-amber-300/40 bg-black/55 px-5 py-2 font-mono-code text-[11px] text-amber-200 transition hover:bg-amber-500/20">
+        ✕ 수식 전개 해제 (아무 곳이나 클릭 / ESC)
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: DATA, SMART IMAGE LOADER, AUDIO SYNTH & INTERACTIONS
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. SMART GITHUB IMAGE FALLBACK HANDLER (.webp -> .png -> .jpg -> fallback)
+       ------------------------------------------------------------------------ */
+    function handleSmartImgError(img) {
+      const step = parseInt(img.dataset.step || '0', 10);
+      const base = img.dataset.base;
+      const fallbackUrl = img.dataset.fallbackUrl;
+
+      if (base && step === 0) {
+        img.dataset.step = '1';
+        img.src = base + '.png';
+        return;
+      }
+      if (base && step === 1) {
+        img.dataset.step = '2';
+        img.src = base + '.jpg';
+        return;
+      }
+      if (fallbackUrl && step < 3) {
+        img.dataset.step = '3';
+        img.src = fallbackUrl;
+        return;
+      }
+      img.style.display = 'none';
+      const fallbackEl = img.nextElementSibling;
+      if (fallbackEl) {
+        fallbackEl.classList.remove('hidden');
+        fallbackEl.classList.add('flex');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       2. DATA: BONUS SIDE-STORY FORMULA EXPANSIONS (5)
+       ------------------------------------------------------------------------ */
+    const BONUS_FORMULAS = [
+      {
+        id: 'ia_euler',
+        char: '이아 (Ia)',
+        code: 'EXTRA // IMAGINARY DEBUG',
+        shortEq: 'e^(iπ) + 1 = 0',
+        displayHtml: 'e<sup>iπ</sup> + 1 = 0',
+        title: '허수축 연산 전개 · 오일러의 등식',
+        desc: '허수(i)와 순백의 원환(π), 그리고 현실의 1을 하나의 등식으로 엮어 세계의 모든 오류를 0으로 수렴시키는 백룡 이아의 연출 수식.'
+      },
+      {
+        id: 'elsia_topo',
+        char: '엘시아 (Elsia)',
+        code: 'EXTRA // PHASE SYMMETRY',
+        shortEq: 'V − E + F = 2',
+        displayHtml: 'V &minus; E + F = 2',
+        title: '위상 조율 결계 · 오일러 다면체 공식',
+        desc: '꼭짓점(V), 모서리(E), 면(F)의 불변량으로 전장의 불협화음을 강제 정렬하고 완벽한 대칭 위상으로 고정하는 지휘관 엘시아의 연출 수식.'
+      },
+      {
+        id: 'muyeon_paradox',
+        char: '무연 (Muyeon)',
+        code: 'EXTRA // PARADOX OVERFLOW',
+        shortEq: '(P ∧ ¬P) = 1 ⇒ 1/0',
+        displayHtml: '(P &and; &not;P) = 1 &rArr; <span class="math-frac"><span>1</span><span>0</span></span>',
+        title: '역천 사검진 · 영(0)으로 나누기 모순',
+        desc: '참과 거짓이 동시에 성립하는 모순을 현실에 주입해 시공간 연산을 무한 발산(NaN)으로 폭파시키는 구미호 무연의 연출 수식.'
+      },
+      {
+        id: 'achi_entropy',
+        char: '아치 (Achi)',
+        code: 'EXTRA // REVERSE ENTROPY',
+        shortEq: 'ΔS_sys < 0',
+        displayHtml: '&Delta;S<sub>sys</sub> &lt; 0',
+        title: '역엔트로피 환원 · 열역학 제2법칙 위반',
+        desc: '무질서도가 증가해야 마땅한 우주의 법칙을 정면으로 거슬러, 버려진 폐품과 상처의 시간을 0크레딧으로 되감는 아치의 연출 수식.'
+      },
+      {
+        id: 'nox_delusion',
+        char: '녹스 (Nox)',
+        code: 'EXTRA // DELUSION OVERFLOW',
+        shortEq: 'C=0, E = A·(ΣC)²',
+        displayHtml: 'C<sub>self</sub> = 0,&ensp;E = A &middot; (&Sigma;C<sub>others</sub>)<sup>2</sup>',
+        title: '권한 상승 · 집단 착각 오버플로우',
+        desc: '본인의 전투 인지력(C)은 0이지만 주변 전교생의 착각 총합이 제곱으로 증폭되어 진짜 운석을 떨어뜨리는 총학생회장 녹스의 연출 수식.'
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       3. DATA: 13 ZONES & LAYERS
+       ------------------------------------------------------------------------ */
+    const ZONES = [
+      { id: "academy", cat: "terminus", name: "초월 아카데미", tag: "0층 · 학원·일상", img: "https://i.postimg.cc/8CRGD7wn/7fe33bab-953e-4326-af9f-f593354c96e4.webp", residents: "전 학생 · 학장 · 백색 교직원", desc: "강의동, 대도서관, 엘레시스의 의무실, 녹스의 학생회실이 모인 0층 방주의 심장부." },
+      { id: "babel1", cat: "terminus", name: "바벨 1구역 (사이버 네온)", tag: "0층 · 번화가", img: "https://i.postimg.cc/RVhvfVVw/0f419b27-0297-474c-940b-9887deee3618.webp", residents: "이아 · 카엘루스 · 알바생", desc: "24시간 PC방, 심야 카페, 편의점 컵라면과 시끄러운 네온사인이 빛나는 불야성." },
+      { id: "babel2", cat: "terminus", name: "바벨 2구역 (앤틱 로드)", tag: "0층 · 헌책방·디저트", img: "https://i.postimg.cc/k4wd6L0y/18174017-8f74-4759-91ad-9d8fd23cd031.webp", residents: "무연 · 아르네", desc: "고풍스러운 헌책방과 디저트 숍이 늘어선 거리. 무연의 딸기 케이크 성지." },
+      { id: "babel3", cat: "terminus", name: "바벨 3구역 (나루터 상회)", tag: "0층 · 동양 야시장", img: "https://i.postimg.cc/hGBFCSgY/deb77bb1-a0f0-4f72-a2dd-dc96fa5e71ef.webp", residents: "은조 · 현오 · 상인들", desc: "각 계층의 희귀 영약과 특산품이 오가는 동양풍 차원 무역 상점가." },
+      { id: "junkyard", cat: "terminus", name: "정크 야드", tag: "0층 · 폐기물·고물상", img: "https://i.postimg.cc/4ySkwVNw/d4006906-8ef1-4935-a25e-12d452cb8adc.webp", residents: "아치", desc: "망가진 아티팩트와 차원 잔해가 쌓인 곳. 짠돌이 아치가 보물을 캐러 다니는 생활 터전." },
+      { id: "colosseum", cat: "terminus", name: "콜로세움 돔", tag: "0층 · 대련·결투장", img: "https://i.postimg.cc/vHKbvFcC/2bb835a1-05ea-4b76-abe5-d22f3d7864f8.webp", residents: "미루 · 녹스(수리비 오열)", desc: "고출력 전투 실험이 허용되는 강화 결계 돔. 미루의 홈런에 천장이 자주 날아간다." },
+      { id: "frontline", cat: "terminus", name: "절망의 철책선", tag: "0층 외곽 · 최전선", img: "https://i.postimg.cc/YqTBW6sJ/dddd48d5-2a52-4bd5-9ee7-4bc0fdd281b4.webp", residents: "엘시아 · 블랭크 괴수군", desc: "공허(Void)에서 밀려드는 블랭크와 딜리터 위원회의 침식을 막아내는 최후의 방어선." },
+      { id: "layer1", cat: "layer", name: "제1계층 : 백설의 용맥 대륙", tag: "하위 계층 · 설원/용맥", img: "https://i.postimg.cc/RFGz6jrz/1004357f-037c-421e-8d6c-07733b70f9d2.webp", residents: "이아", desc: "끝없는 설원과 순백의 용맥이 흐르는 태초의 대륙." },
+      { id: "layer2", cat: "layer", name: "제2계층 : 백귀야행의 동방 대륙", tag: "하위 계층 · 동양 신화", img: "https://i.postimg.cc/CKH3XWxD/dad50f4f-14ba-43b2-8d82-b5fc8b53fd96.webp", residents: "무연 · 미루 · 아치 · 은조 · 현오", desc: "요괴와 신수, 선인들이 공존하며 영력이 굽이치는 신비로운 동방 대륙." },
+      { id: "layer3", cat: "layer", name: "제3계층 : 율법과 심연의 신화계", tag: "상층 · 천익/신화", base: "./images/zones/layer3", color: "from-amber-900/60 to-purple-950/80", residents: "엘기네 · 엘레시스 · 엘시아", desc: "장엄한 성전과 엄격한 율법이 지배하는 천익종들의 신화 계층." },
+      { id: "layer4", cat: "layer", name: "제4계층 : 세계수와 망각의 심해", tag: "중층 · 정령/심해", base: "./images/zones/layer4", color: "from-sky-900/60 to-emerald-950/80", residents: "벨라 · 아르네", desc: "하늘을 찌르는 세계수와 모든 기억이 가라앉는 망각의 심해가 공존하는 계층." },
+      { id: "layer5", cat: "layer", name: "제5계층 : 적월과 천문탑의 대륙", tag: "하위 계층 · 승천자", base: "./images/zones/layer5", color: "from-rose-900/60 to-indigo-950/80", residents: "카엘루스 · 클라라", desc: "붉은 달 아래 외신의 시선에 맞서 승천자들이 탄생한 처절한 대륙." },
+      { id: "layer6", cat: "layer", name: "제6계층 : 사기와 번영의 대륙", tag: "하위 계층 · 상업/착각", base: "./images/zones/layer6", color: "from-purple-900/60 to-slate-900/80", residents: "녹스", desc: "화려한 황금빛 도시와 교묘한 허영·신용이 모든 힘을 결정짓는 대륙." }
+    ];
+
+    /* ------------------------------------------------------------------------
+       4. DATA: 16 MAIN CHARACTERS (DUAL PERSPECTIVE + AUTO GITHUB SLUG LOADER)
+       ------------------------------------------------------------------------ */
+    const CHARACTERS = [
+      { id: "ia", name: "이아", trueName: "백룡 이아", tier: "제1계층", species: "백룡", rank: "A급 ➔ EX", filter: "수리 / 허수 인지", accent: "#38bdf8", dailyAlias: "1구역 PC방 지박령 해커", dailyBlurb: "카세트테이프를 품고 다니며 바벨 1구역 PC방에서 밤새 코딩하는 백발 용녀.", outerAlias: "창백한 측량자", outerBlurb: "허수 공간에서 우주의 좌표를 0으로 나누어 지워버리는 태초 백룡의 후예.", quote: "계산은 끝났어. 이제 이 세계의 오류를 정리할 시간이야." },
+      { id: "muyeon", name: "무연", trueName: "구미호 무연", tier: "제2계층", species: "구미호", rank: "A급 ➔ EX", filter: "모순 인지", accent: "#f43f5e", dailyAlias: "2구역 딸기 케이크 집착녀", dailyBlurb: "바벨 2구역 한정판 딸기 케이크를 위해서라면 안경 너머로 광기를 뿜는 미식가.", outerAlias: "역천의 구미 사신", outerBlurb: "인과와 논리의 모순을 비틀어 현실을 과부하(Memory Overflow)시키는 구미호.", quote: "모순? 그거야말로 내가 제일 맛있게 씹어먹는 디저트지!" },
+      { id: "miru", name: "미루", trueName: "이무기 미루", tier: "제2계층", species: "이무기", rank: "B급 ➔ EX", filter: "직관 / 야구 인지", accent: "#f59e0b", dailyAlias: "돔구장 뚜껑 파괴범", dailyBlurb: "아기 백호 호야와 함께 콜로세움 돔 천장을 홈런으로 날려먹는 쾌활한 사고뭉치.", outerAlias: "벼락 승천룡", outerBlurb: "복잡한 법칙을 단순한 타격 직관으로 분쇄(Hardware Crash)하는 천둥의 용.", quote: "복잡한 건 모르겠고, 일단 날아오면 담장 밖으로 넘기면 되는 거 아냐?!" },
+      { id: "achi", name: "아치", trueName: "까치 선비 아치", tier: "제2계층", species: "까치 선비", rank: "B급 ➔ S+", filter: "가치 / 역엔트로피 인지", accent: "#10b981", dailyAlias: "정크 야드 1일 1식 몰락 귀공자", dailyBlurb: "기숙사비를 아끼려 정크 야드에서 고물을 줍고 1일 1식을 고수하는 극강의 짠돌이.", outerAlias: "짠돌이 조상신", outerBlurb: "사물의 시간과 엔트로피를 되감아(Underflow) 상처와 파손을 없던 일로 돌리는 신.", quote: "이보게, 그 물건 버릴 거면 나에게 주게. 시간만 되감으면 새것이나 다름없어." },
+      { id: "eunjo", name: "은조", trueName: "쌍조신(백) 은조", tier: "제2계층", species: "까치", rank: "B급 ➔ S", filter: "인과 인지", accent: "#e2e8f0", dailyAlias: "맑은 눈의 의무병", dailyBlurb: "아치를 은인처럼 따르며 다친 친구들을 위해 보은 계약을 맺고 다니는 다정한 소녀.", outerAlias: "쌍조신 (백)", outerBlurb: "신뢰와 보은의 인과선을 엮어 치유 불가의 법칙을 우회하고 전장을 조율하는 백조.", quote: "저를 믿어주신다면, 그 상처의 인과를 제가 대신 이어드릴게요." },
+      { id: "hyeono", name: "현오", trueName: "쌍조신(흑) 현오", tier: "제2계층", species: "까마귀", rank: "A급 ➔ S+", filter: "전술 인지", accent: "#6366f1", dailyAlias: "동생 바보 그림자 암살자", dailyBlurb: "동생 은조 근처에 얼쩡거리는 아치를 극도로 경계하며 그림자 속에서 노려보는 오빠.", outerAlias: "쌍조신 (흑)", outerBlurb: "은하수 오작교로 공간과 전술을 강제 치환(Deadlock & Swap)하는 칠흑의 암살신.", quote: "아치, 네 놈이 내 동생에게 1크레딧이라도 빌려달라고 하면 그날이 제삿날이다." },
+      { id: "elgine", name: "엘기네", trueName: "천익종 엘기네", tier: "제3계층", species: "천익종", rank: "A급 ➔ SS", filter: "도덕 / 카르마 인지", accent: "#eab308", dailyAlias: "망토 속 평화주의 선도부장", dailyBlurb: "망토를 푹 눌러쓰고 아카데미의 평화와 질서를 조용히 지키는 온화한 선도부장.", outerAlias: "침묵의 인도자", outerBlurb: "업보와 도덕의 저울로 악의를 심판하는 제3계층의 고위 천익종.", quote: "평화는 지키는 것이지, 강요하는 것이 아닙니다." },
+      { id: "elesis", name: "엘레시스", trueName: "의무실장 엘레시스", tier: "제3계층", species: "천익종", rank: "A급 ➔ S+", filter: "고통 / 완화 인지", accent: "#fb923c", dailyAlias: "수면 홍차 권하는 의무실장", dailyBlurb: "간호사 캡을 쓰고 아픈 학생들에게 따뜻한 홍차와 안식을 권하는 상냥한(가끔 무서운) 의무실장.", outerAlias: "영면의 성녀", outerBlurb: "억지 치유 대신 고통·쇼크·오염만을 칼같이 절제해 자가 회복을 깨우는 완화의료의 화신.", quote: "억지로 꿰매진 않을게요. 대신 아픔만 깔끔하게 도려내 드릴 테니, 푹 주무세요." },
+      { id: "elsia", name: "엘시아", trueName: "지휘관 엘시아", tier: "제3계층", species: "천익종", rank: "S급 ➔ EX", filter: "대칭 / 위상 인지", accent: "#a855f7", dailyAlias: "몰래 비빔밥·파르페 즐기는 지휘관", dailyBlurb: "완벽한 대칭에 집착하지만, 혼자 있을 땐 비대칭의 극치인 비빔밥과 파르페를 몰래 즐김.", outerAlias: "흑백의 지휘신", outerBlurb: "절망의 철책선을 총괄하며 전장의 위상을 강제 조율(Phase Lock)하는 최고 지휘관.", quote: "전장의 불협화음은 용납하지 않는다. 모든 위상을 내 지휘 아래 정렬하라." },
+      { id: "bella", name: "벨라", trueName: "레테아 (Lethea)", tier: "제4계층", species: "심해 반정령", rank: "C급(평시) ➔ EX", filter: "심연 / 수면부족 인지", accent: "#0ea5e9", dailyAlias: "평시 C=0.01 가습기 낮잠꾼", dailyBlurb: "가습기를 껴안고 교실 구석에서 하루 18시간씩 자는 무기력한 수면부족 소녀.", outerAlias: "검은 고래 신 (레테아)", outerBlurb: "잠에서 완전히 깨어나는 순간 심연의 압력으로 차원 메모리를 터뜨리는(OOM) 고대신.", quote: "으음... 5분만 더... 깨우면 바다로 가라앉힐 거야..." },
+      { id: "arne", name: "아르네", trueName: "위그드라실 엘리아노르", tier: "제4계층", species: "하이엘프", rank: "A급 ➔ EX", filter: "서사 / 감정 연성 인지", accent: "#84cc16", dailyAlias: "2구역 헌책방 아재개그·사탕 수집가", dailyBlurb: "사탕을 물고 헌책방을 누비며 썰렁한 아재개그로 주변 공기를 얼려버리는 하이엘프.", outerAlias: "서약의 서기관", outerBlurb: "세계의 텍스트에 직접 서사를 주입(SQL Injection)해 현실을 고쳐 쓰는 기록자.", quote: "자, 펜은 칼보다 강하고... 아재개그는 그 펜보다 서늘하지. 크크." },
+      { id: "caelus", name: "카엘루스", trueName: "승천자 카엘루스", tier: "제5계층", species: "반신 (승천자)", rank: "S급 ➔ EX", filter: "천체 / 성진 인지", accent: "#3b82f6", dailyAlias: "편의점 컵라면 먹는 안과 괴담 당사자", dailyBlurb: "감색 코트를 입고 바벨 1구역 편의점에서 조용히 컵라면을 먹는 무심한 선배.", outerAlias: "외신의 시선을 베어낸 사냥꾼", outerBlurb: "하늘 너머에서 내려다보는 외신의 시선 자체를 성검으로 베어버린 규격 외 승천자.", quote: "쳐다보지 마. 눈알이 남아나고 싶다면." },
+      { id: "clara", name: "클라라", trueName: "이단 구마사 클라라", tier: "제5계층", species: "인간 (승천자)", rank: "S급 ➔ EX", filter: "무신앙 / 순수 오러 인지", accent: "#f97316", dailyAlias: "겉청순 속광기 담배 피우는 수녀", dailyBlurb: "단아한 수녀복 차림에 담배를 물고 거대한 철제 관짝을 메고 다니는 반전 매력의 수녀.", outerAlias: "무신앙의 처형인", outerBlurb: "신성력·마력 0의 순수 오러로 신들의 권능을 강제 정지(Permission Denied)시키는 구마사.", quote: "신? 그런 거 없어. 대신 내 관짝 샷건 13발이 네 권능을 조용히 꺼줄 거야." },
+      { id: "nox", name: "녹스", trueName: "총학생회장 녹스", tier: "제6계층", species: "인간 (기생형)", rank: "단독 F급 ➔ EX", filter: "집단 착각 / 허영 인지", accent: "#c084fc", dailyAlias: "수리비 청구서에 매일 오열하는 총학생회장", dailyBlurb: "단독 전투력은 F급이지만, 미루와 주연들이 부순 시설 수리비 결재로 매일 피눈물을 흘림.", outerAlias: "허영의 대현자", outerBlurb: "타인의 착각과 신앙을 권한 상승(Privilege Escalation)으로 전환해 절대 방어를 펼치는 자.", quote: "제발!! 콜로세움 뚜껑 좀 그만 날려!! 이번 달 예산 진짜 바닥났다고!!" },
+      { id: "redactor", name: "레닥터", trueName: "딜리터 제1집행관", tier: "딜리터 위원회", species: "변질된 승천자", rank: "SS급", filter: "검열 / 삭제 인지", accent: "#e11d48", dailyAlias: "눈 위 흑백 노이즈 검열 바", dailyBlurb: "두 눈 위를 가로지르는 흑백 노이즈 검열 바를 달고 다니는 서늘한 침입자.", outerAlias: "검열의 기사 (꺾여버린 선배)", outerBlurb: "한때 희망을 품었던 선배 승천자였으나, 끝내 꺾여 불완전한 세계를 검열·삭제하는 집행관.", quote: "이 문장은 너무 시끄럽군. ████ 처리하겠다." },
+      { id: "silence", name: "사일런스", trueName: "딜리터 제2집행관", tier: "딜리터 위원회", species: "전직 재앙", rank: "SS급", filter: "무음 / 포맷 인지", accent: "#94a3b8", dailyAlias: "자비로운 무채색 성녀", dailyBlurb: "모든 색채가 빠진 듯한 온화한 미소로 조용히 안식을 권하는 미스터리한 여인.", outerAlias: "백지의 사제 (죄책감을 포맷한 재앙)", outerBlurb: "과거의 끔찍한 죄책감을 스스로 포맷하고, 모든 소음과 고통을 0으로 튜닝하는 집행관.", quote: "쉿... 아프지 않아요. 소리도, 기억도, 전부 하얗게 꺼드릴게요." }
+    ];
+
+    /* ------------------------------------------------------------------------
+       5. DATA: ECOSYSTEM NPCs & MOBS (12 REAL POSTIMG PORTRAITS)
+       ------------------------------------------------------------------------ */
+    const ECOSYSTEM = [
+      { name: "학장 (얼굴 없는 거울)", role: "아카데미 총괄 관리자", img: "https://i.postimg.cc/MHyNHprL/eolgul-eobsneun-geoul.webp", desc: "멸망한 우주의 기록을 보존하며 학생들을 지켜보는 거울의 관리자." },
+      { name: "백색 교직원", role: "캠퍼스 행정 요원", img: "https://i.postimg.cc/ZKz0MsPL/3d4a80d3-74ae-4b5b-81c3-6556766a6c59.webp", desc: "묵묵히 아카데미의 질서와 시설을 유지하는 흰 제복의 요원들." },
+      { name: "공석의 왕좌 (NULL)", role: "블랭크 & 딜리터 수장", img: "https://i.postimg.cc/mZV1G0fq/02edc21e-f2d8-455a-9445-7d25cf6ac0de.webp", censored: true, desc: "존재 자체가 정의되지 않은 빈 값. 클릭하여 검열을 해제할 수 있습니다." },
+      { name: "바벨 스트리트 알바생", role: "터미너스 시민", img: "https://i.postimg.cc/XNFTQs7c/kape-pyeon-uijeom-albasaeng.webp", desc: "심야 카페와 편의점을 지키며 외신 학생들에게 컵라면과 커피를 건네는 일상인." },
+      { name: "인간 여학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/3RyH87Tq/mobeu-01-ingan-yeohagsaeng.png", desc: "아카데미 캠퍼스의 활기찬 일상을 채우는 인간 종족 학생." },
+      { name: "인간 남학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/brkcnTdL/mobeu-02-ingannamhagsaeng.png", desc: "기숙사비와 과제에 시달리는 평범한 인간 종족 학생." },
+      { name: "천익종 남학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/c1nNPsTp/mobeu-03-cheon-igjong-namhagsaeng.png", desc: "제3계층 출신의 날개를 지닌 천익종 남학생." },
+      { name: "천익종 여학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/5NWMVZR0/mobeu-03-cheon-igjonghagsaeng.png", desc: "제3계층 출신의 단정한 천익종 여학생." },
+      { name: "수인 남학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/5N5WNnh6/mobeu-04-su-innamhagsaeng.webp", desc: "뛰어난 신체 능력을 지닌 쾌활한 수인 종족 남학생." },
+      { name: "수인 여학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/GmcwBvRg/mobeu-04-su-inhagsaeng.png", desc: "호기심 많고 다정한 수인 종족 여학생." },
+      { name: "마각종 여학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/zfc9PMgd/mobeu-05-magagjonghagsaeng.png", desc: "상층 신화 계층 출신의 뿔을 지닌 마각종 여학생." },
+      { name: "엘프 여학생", role: "아카데미 모브 학생", img: "https://i.postimg.cc/HnGFTy3V/mobeu-06-elpeuhagsaeng.png", desc: "제4계층 세계수 출신의 영민한 엘프 여학생." }
+    ];
+
+    /* ------------------------------------------------------------------------
+       6. DATA: ALL 47 WEAPONS (FOG OF WAR CODEX + LOCAL AUTO-LOADER)
+       ------------------------------------------------------------------------ */
+    const WEAPONS = [
+      // 이아 (11)
+      { id: 1, owner: "ia", name: "제0식 낡은 카세트테이프", rank: "KEY", img: "https://i.postimg.cc/YS1rMPhM/8ca0e6c3-2435-4b53-87c5-c80b024d880a.webp", desc: "일상의 노이즈 캔슬링과 이아의 기억을 담은 아날로그 테이프." },
+      { id: 2, owner: "ia", name: "제1식 클럭 에지", rank: "A", img: "https://i.postimg.cc/xC59bbvp/f5557fbe-73cc-4c7c-806b-9e4efa2ab562.webp", desc: "정밀한 클럭 신호로 공간의 틈을 가르는 단검형 무장." },
+      { id: 3, owner: "ia", name: "제2식 바이너리 블레이드", rank: "A", img: "https://i.postimg.cc/0jNPG2ZQ/1b6ec836-363b-4912-9460-1331d97f1298.webp", desc: "0과 1의 이진 절단면을 형성하는 쌍검 무장." },
+      { id: 4, owner: "ia", name: "제3식 데이터 잭 대거", rank: "A", img: "https://i.postimg.cc/y836rxH2/28bb2075-9c8d-4ce3-9adf-72f0f9a59d1c.webp", desc: "대상의 아페이론 회로에 직접 침투해 정보를 추출하는 대거." },
+      { id: 5, owner: "ia", name: "제4식 디버그 리볼버", rank: "A", img: "https://i.postimg.cc/25Q8j8zh/d4d2f4bf-8b0a-4508-b863-b211d1f4f8b6.webp", desc: "오류 탄환을 발사해 이상 현상을 강제 수정하는 리볼버." },
+      { id: 6, owner: "ia", name: "제5식 레지스터 클레이모어", rank: "S", img: "https://i.postimg.cc/nVdHFBcc/43c471f7-2677-4d9b-93f4-a6f24a004591.webp", desc: "고밀도 연산 에너지를 일격에 쏟아붓는 대검." },
+      { id: 7, owner: "ia", name: "제6식 버스 태도", rank: "S", img: "https://i.postimg.cc/gj1QwYTf/9396b2c8-de62-406c-8921-d10ca54b6598.webp", desc: "초고속 데이터 전송 경로처럼 빛의 속도로 베어내는 태도." },
+      { id: 8, owner: "ia", name: "제7식 오버라이드 레이피어", rank: "S", img: "https://i.postimg.cc/y842s89N/02dcb7f6-d8f8-4655-a3b6-fd8096cefd1a.webp", desc: "상대의 방어 술식을 최상위 권한으로 덮어쓰는 세검." },
+      { id: 9, owner: "ia", name: "제8식 스로틀링 휩 블레이드", rank: "S", img: "https://i.postimg.cc/CKJ2GC21/0de4abab-01d0-4f30-b007-13cecd5859f7.webp", desc: "적의 출력 대역폭을 강제로 제한하고 묶어두는 사복검." },
+      { id: 10, owner: "ia", name: "제9식 아키텍처 머스킷", rank: "S", img: "https://i.postimg.cc/vBG84FBj/20154fdc-0783-4fcf-a656-ba4ee8a29653.webp", desc: "전장의 물리 구조를 저격해 재설계하는 장총." },
+      { id: 11, owner: "ia", name: "제10식 사건의 지평선", rank: "EX", spoiler: true, img: "https://i.postimg.cc/ydn19Q3J/629acc22-4e18-4f58-b792-307a9117b752.webp", desc: "허수 공간의 경계를 전개해 대상의 좌표를 0으로 나누는 결전 병기." },
+
+      // 무연 (4)
+      { id: 12, owner: "muyeon", name: "제1검 혈아", rank: "S", img: "https://i.postimg.cc/Prb4D0tp/533a289f-0e7a-4f36-bad2-3b36adc01c91.webp", desc: "비대칭 사검진의 제1검. 붉은 모순의 검기를 뿜어낸다." },
+      { id: 13, owner: "muyeon", name: "제2검 월백", rank: "A", img: "https://i.postimg.cc/rFq4BsLf/e14b7316-e745-44cd-b01f-4042ea2206b5.webp", desc: "비대칭 사검진의 제2검. 차가운 달빛처럼 인과를 절단한다." },
+      { id: 14, owner: "muyeon", name: "제3검 청람", rank: "S", img: "https://i.postimg.cc/W3rrvJzq/dccdcf81-6ac5-4b15-be6e-2d62b52daf99.webp", desc: "비대칭 사검진의 제3검. 푸른 폭풍과 함께 전장을 뒤흔든다." },
+      { id: 15, owner: "muyeon", name: "제4검 영식", rank: "S", img: "https://i.postimg.cc/cL9fMSPq/94a1b77b-d0a1-45a7-948d-8d530eff076d.webp", desc: "비대칭 사검진의 제4검. 논리의 빈틈을 파고드는 영식의 검." },
+
+      // 엘레시스 (4) — 특제 홍차 중복 링크 분리 완료
+      { id: 16, owner: "elesis", name: "1형태 파스", rank: "A", img: "https://i.postimg.cc/qqzMVXSH/36f3fd02-b85f-454b-9f46-6c9d73dc6e44.webp", desc: "통증과 쇼크를 진정시키는 완화의료 제1형태 무장." },
+      { id: 17, owner: "elesis", name: "2형태 란셋", rank: "S", img: "https://i.postimg.cc/J4H4pxjW/29a549f1-b877-4081-86d5-dd15c210ded1.webp", desc: "오염과 병변만을 정밀하게 절제하는 제2형태 무장." },
+      { id: 18, owner: "elesis", name: "3형태 아타락시아", rank: "EX", spoiler: true, img: "https://i.postimg.cc/P5Gf9DMW/022deaf7-8706-42bb-9f6b-29a3a3219df3.webp", desc: "모든 고통을 영면으로 이끄는 성녀의 최종 완화 무장." },
+      { id: 19, owner: "elesis", name: "특제차 영면의 특제 홍차", rank: "KEY", base: "./images/weapons/elesis_tea", fallbackUrl: "https://i.postimg.cc/bvpyNjWG/af19b2ed-9973-48e9-9142-f90115687c28.webp", desc: "의무실에 방문한 학생들에게 강제로(?) 권하는 따뜻한 수면 홍차." },
+
+      // 엘기네 (3) — 로컬 ./images/weapons/elgine_1~3 최우선 + 실제 PostImg 폴백
+      { id: 20, owner: "elgine", name: "1형태 자아/이성 은빛 역날 쌍단검", rank: "A", base: "./images/weapons/elgine_1", fallbackUrl: "https://i.postimg.cc/0NZzP5k9/8e3697b6-2231-41ab-82cf-47c3582b38d4.webp", desc: "불필요한 살상을 피하며 제압에 특화된 선도부장의 쌍단검." },
+      { id: 21, owner: "elgine", name: "2형태 초자아/통제 전술 장궁", rank: "S", base: "./images/weapons/elgine_2", fallbackUrl: "https://i.postimg.cc/rmPzRht8/dd1f13d0-ab6f-4d2a-bf98-f41e1d28ae53.webp", desc: "원거리에서 전장의 질서를 바로잡는 빛의 전술 장궁." },
+      { id: 22, owner: "elgine", name: "3형태 이드/인도 반타락 거대 낫", rank: "EX", spoiler: true, base: "./images/weapons/elgine_3", fallbackUrl: "https://i.postimg.cc/BZRcdp7Y/f2e04fd2-629c-4d97-a107-3043184450aa.webp", desc: "선을 넘은 악의에 내리는 침묵의 인도자의 최종 심판 무장." },
+
+      // 녹스 (2)
+      { id: 23, owner: "nox", name: "허세의 지휘봉", rank: "EX(표기)", img: "https://i.postimg.cc/kXm37Q2n/02fe1ebb-fde8-46ef-859b-d04798322222.webp", desc: "겉보기엔 EX급 성유물 같지만 실체는 아무 기능 없는 화려한 장식품." },
+      { id: 24, owner: "nox", name: "만년 적자 수리비 청구서", rank: "KEY", img: "https://i.postimg.cc/W1NBksmn/81951e94-184e-4413-868a-f6b9b94b9217.webp", desc: "미루와 주연들이 부순 시설 수리 내역이 빼곡히 적힌 공포의 서류." },
+
+      // 은조 (1) & 현오 (1)
+      { id: 25, owner: "eunjo", name: "백우인", rank: "S", img: "https://i.postimg.cc/BbqLYy4g/47a40ac6-1516-48a0-ad3e-0e20dfdc429b.webp", desc: "보은 계약과 인과선을 엮어내는 쌍조신(백) 은조의 신물." },
+      { id: 26, owner: "hyeono", name: "흑우창", rank: "S", img: "https://i.postimg.cc/Pf48ptQz/7edfd5c7-21dc-4c61-97d0-0d2a13cabe9d.webp", desc: "그림자와 전술 공간을 꿰뚫는 쌍조신(흑) 현오의 칠흑 장창." },
+
+      // 아치 (2)
+      { id: 27, owner: "achi", name: "보은의 흑궁 호작", rank: "S", img: "https://i.postimg.cc/6pvZ4v0z/75c71b06-6d49-4021-91f6-becea08f56d3.webp", desc: "역엔트로피 화살을 쏘아내는 아치의 애용 흑궁." },
+      { id: 28, owner: "achi", name: "무명의 철검 절사", rank: "SS", spoiler: true, img: "https://i.postimg.cc/wTPJBVh6/4ab8666c-950a-4e03-ad26-5563de3bbd49.webp", desc: "화려함을 버리고 본질의 가치만을 베어내는 숨겨진 철검." },
+
+      // 카엘루스 (2)
+      { id: 29, owner: "caelus", name: "성검 아스트롤라베", rank: "SS", img: "https://i.postimg.cc/7LSSd2Jv/cd54cdd7-14d7-439e-bb41-bea290ca67f0.webp", desc: "밤하늘 너머 외신의 시선마저 베어낸 승천자의 성검." },
+      { id: 30, owner: "caelus", name: "성진석 · 황도 12궁", rank: "S", img: "https://i.postimg.cc/sxHW7PqW/52aa9b95-1699-46a5-97ff-c3d345123332.webp", desc: "12개의 성좌 궤도를 전개해 전장을 지배하는 천체 보구." },
+
+      // 벨라 (5) — 로컬 ./images/weapons/bella_1~5 자동 인식 + 전용 심해 엠블럼 폴백
+      { id: 31, owner: "bella", name: "근원의 펜던트", rank: "KEY", base: "./images/weapons/bella_1", desc: "심해의 고대신 레테아의 힘을 억누르는 푸른 펜던트." },
+      { id: 32, owner: "bella", name: "운디네의 활", rank: "A", base: "./images/weapons/bella_2", desc: "수압의 화살을 쏘아내는 1단계 정령 무장." },
+      { id: 33, owner: "bella", name: "운다인의 검", rank: "S", base: "./images/weapons/bella_3", desc: "깊은 해류를 가르는 2단계 심해 검." },
+      { id: 34, owner: "bella", name: "엔다이론의 창", rank: "SS", base: "./images/weapons/bella_4", desc: "심해의 절대 압력을 응축한 3단계 거대 창." },
+      { id: 35, owner: "bella", name: "레테아의 지팡이", rank: "EX", spoiler: true, base: "./images/weapons/bella_5", desc: "완전히 각성한 검은 고래 신이 차원 메모리를 잠식할 때 드는 지팡이." },
+
+      // 아르네 (3)
+      { id: 36, owner: "arne", name: "서약의 고서", rank: "S", img: "https://i.postimg.cc/gcMJXmTy/fb21c411-4733-4497-b9f4-84930b95e4eb.webp", desc: "세계의 모든 서사와 계약을 기록하는 하이엘프의 마도서." },
+      { id: 37, owner: "arne", name: "인과율의 깃펜", rank: "S", img: "https://i.postimg.cc/qqZM9x3w/f98eb675-14a5-4c30-979b-deca2a7b444f.webp", desc: "현실의 텍스트에 직접 문장을 삽입(SQL Injection)하는 깃펜." },
+      { id: 38, owner: "arne", name: "에필로그 : 종막의 대검", rank: "EX", spoiler: true, img: "https://i.postimg.cc/BnPXfkNH/d7c9df9d-6849-44c6-ae85-b82641aa4d84.webp", desc: "이야기의 결말을 강제로 선언하고 닫아버리는 종막의 대검." },
+
+      // 레닥터 (1) & 사일런스 (1) & 클라라 (1)
+      { id: 39, owner: "redactor", name: "검열선 : 리댁트", rank: "SS", img: "https://i.postimg.cc/Zqy6bjFc/4ef0f366-1a11-460b-b82b-e1823f41014b.webp", desc: "대상의 존재와 기록을 검은 검열 바로 도려내는 딜리터 제1집행관의 무장." },
+      { id: 40, owner: "silence", name: "침묵의 음차 : 제로 튜너", rank: "SS", img: "https://i.postimg.cc/nhrv5nX3/be34804b-3bff-4308-8eab-f659d3cde617.webp", desc: "모든 파동과 소음을 0으로 조율해 백지화하는 제2집행관의 음차." },
+      { id: 41, owner: "clara", name: "유다의 관", rank: "SS", img: "https://i.postimg.cc/qRcrTVNY/c9ad777d-c9d7-415c-a90a-153b9896b225.webp", desc: "신성력 0의 순수 오러로 13개의 말뚝을 영거리 발사하는 관짝 샷건 성유물." },
+
+      // 미루 (3)
+      { id: 42, owner: "miru", name: "벼락검 청사", rank: "S", img: "https://i.postimg.cc/FKhCJRmM/e877e91d-2b02-47b6-be5f-20c287a2af62.webp", desc: "푸른 번개를 두른 미루의 쾌활한 애검." },
+      { id: 43, owner: "miru", name: "거대 DIY 여의주 : 해님볼", rank: "S", img: "https://i.postimg.cc/NMMNpzKJ/83a2add9-2b61-4507-afc6-514ea49b9220.webp", desc: "미루가 직접 깎아 만든 거대한 태양빛 여의주. 홈런 타격용." },
+      { id: 44, owner: "miru", name: "VIP 마일리지 가불 : 뇌전 승천검", rank: "EX", spoiler: true, img: "https://i.postimg.cc/gJTg5HRr/aa831c0f-10e2-43ab-bb65-5b257e16dd8f.webp", desc: "미래의 승천 마일리지를 가불해 일격에 하늘을 가르는 결전 검." },
+
+      // 엘시아 (3)
+      { id: 45, owner: "elsia", name: "제1형태 소나타", rank: "A", img: "https://i.postimg.cc/jjstFb08/cbf56306-9ec3-4c76-bc9e-beaffec0975f.webp", desc: "전장의 박자를 맞추는 대칭 지휘 무장 제1형태." },
+      { id: 46, owner: "elsia", name: "제2형태 콘체르토", rank: "S", img: "https://i.postimg.cc/LXWS5gqz/db7668f3-4b82-43b1-80fb-231e657c4408.webp", desc: "다수의 아군 위상을 협주곡처럼 동기화하는 제2형태." },
+      { id: 47, owner: "elsia", name: "제3형태 심포니", rank: "EX", spoiler: true, img: "https://i.postimg.cc/LhKMBd33/c2b6b66d-253e-4752-8fd2-8063ea32c93c.webp", desc: "철책선 전선 전체의 위상을 완벽한 대칭으로 고정하는 최종 지휘 무장." }
+    ];
+
+    /* ------------------------------------------------------------------------
+       7. STATE & INTRO TYPEWRITER + WEB AUDIO SYNTH
+       ------------------------------------------------------------------------ */
+    let currentMode = 'daily';
+    let currentZoneFilter = 'all';
+    let currentCharFilter = 'all';
+    let currentWeaponOwner = 'all';
+    let allSpoilersUnlocked = false;
+    let simA = 1.0;
+    let introTimer = null;
+
+    const introQuoteText = "“지붕 위에 남은 신들은 살아남기 위해\n오늘도 너희의 밤하늘 너머에서 시선을 내리꽂을 뿐이다.”";
+
+    function runIntroTypewriter() {
+      if (introTimer) clearInterval(introTimer);
+      const el = document.getElementById('intro-quote');
+      el.innerHTML = '';
+      let i = 0;
+      introTimer = setInterval(() => {
+        if (i >= introQuoteText.length) {
+          clearInterval(introTimer);
+          introTimer = null;
+          return;
+        }
+        const ch = introQuoteText[i++];
+        el.innerHTML += ch === '\n' ? '<br />' : ch;
+      }, 30);
+    }
+
+    function playTapeSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = 'triangle';
+        clickOsc.frequency.setValueAtTime(190, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
+        clickGain.gain.setValueAtTime(0.22, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        clickOsc.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.08);
+
+        [261.63, 329.63, 392.00, 493.88].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + 0.09 + idx * 0.03);
+          gain.gain.setValueAtTime(0.001, now + 0.09);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + 0.08);
+          osc.stop(now + 1.45);
+        });
+      } catch (e) {}
+    }
+
+    function playFormulaSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.035);
+          gain.gain.setValueAtTime(0.001, now + i * 0.035);
+          gain.gain.linearRampToValueAtTime(0.045, now + i * 0.035 + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.035);
+          osc.stop(now + 1.4);
+        });
+      } catch (e) {}
+    }
+
+    const introOverlay = document.getElementById('intro-overlay');
+    const horizonFlash = document.getElementById('horizon-flash');
+
+    function closeIntro(withAnim) {
+      if (!withAnim) {
+        introOverlay.style.opacity = '0';
+        setTimeout(() => introOverlay.classList.add('hidden'), 450);
+        return;
+      }
+      playTapeSound();
+      document.getElementById('reel-left').classList.replace('reel-idle', 'reel-playing');
+      document.getElementById('reel-right').classList.replace('reel-idle', 'reel-playing');
+      document.getElementById('tape-progress').style.width = '100%';
+      document.getElementById('tape-status').textContent = 'PLAYING...';
+      document.getElementById('boot-message').style.opacity = '1';
+
+      setTimeout(() => {
+        horizonFlash.classList.remove('hidden');
+        horizonFlash.classList.add('horizon-flash-active');
+      }, 300);
+
+      setTimeout(() => {
+        setPerspectiveMode('daily');
+        introOverlay.style.opacity = '0';
+      }, 850);
+
+      setTimeout(() => {
+        introOverlay.classList.add('hidden');
+        horizonFlash.classList.add('hidden');
+        horizonFlash.classList.remove('horizon-flash-active');
+      }, 1500);
+    }
+
+    function openIntroOverlay() {
+      document.getElementById('reel-left').classList.replace('reel-playing', 'reel-idle');
+      document.getElementById('reel-right').classList.replace('reel-playing', 'reel-idle');
+      document.getElementById('tape-progress').style.width = '33%';
+      document.getElementById('tape-status').textContent = 'STANDBY';
+      document.getElementById('boot-message').style.opacity = '0';
+      introOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => { introOverlay.style.opacity = '1'; });
+      runIntroTypewriter();
+    }
+
+    document.getElementById('btn-play-tape').addEventListener('click', () => closeIntro(true));
+    document.getElementById('btn-skip-intro').addEventListener('click', () => closeIntro(false));
+    document.getElementById('btn-replay-header').addEventListener('click', openIntroOverlay);
+    document.getElementById('btn-replay-hero').addEventListener('click', openIntroOverlay);
+
+    /* ------------------------------------------------------------------------
+       8. DUAL PERSPECTIVE MODE SWITCHING
+       ------------------------------------------------------------------------ */
+    function setPerspectiveMode(mode) {
+      currentMode = mode;
+      document.documentElement.setAttribute('data-mode', mode);
+
+      const btnDaily = document.getElementById('mode-btn-daily');
+      const btnOuter = document.getElementById('mode-btn-outer');
+      const heroBadge = document.getElementById('hero-badge');
+      const heroQuote = document.getElementById('hero-quote');
+      const heroSubnote = document.getElementById('hero-subnote');
+      const rosterHint = document.getElementById('roster-mode-hint');
+      const navbar = document.getElementById('main-navbar');
+
+      if (mode === 'daily') {
+        btnDaily.className = 'flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1.5 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.4)] transition-all';
+        btnOuter.className = 'flex items-center gap-1 rounded-full px-2.5 py-1.5 text-slate-400 transition-all hover:text-sky-300';
+        navbar.style.backgroundColor = 'rgba(12, 16, 24, 0.85)';
+        heroBadge.className = 'mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-4 py-1.5 font-mono-code text-xs font-semibold text-amber-300 transition-all duration-500';
+        heroBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>[0층 방주 · 일상의 노이즈 캔슬링 가동 중]</span>';
+        heroQuote.className = 'text-lg font-medium leading-relaxed text-slate-100 transition-all duration-500 sm:text-2xl';
+        heroQuote.innerHTML = '“네가 마시는 그 커피 한 잔과 시끄러운 네온사인이,<br class="hidden sm:inline" /> 멸망한 우주에서 건져 올린 마지막 기적이다.”';
+        heroSubnote.textContent = '— 메트로폴리스 터미너스 · 바벨 1구역 심야 카페 단말기 기록';
+        rosterHint.className = 'text-xs font-medium text-amber-300';
+        rosterHint.textContent = '☕ 현재 [터미너스 일상] 프로필 표시 중 · 상단 스위치로 [외신 관측] 전환';
+      } else {
+        btnOuter.className = 'flex items-center gap-1 rounded-full bg-sky-400 px-2.5 py-1.5 text-slate-950 shadow-[0_0_15px_rgba(125,211,252,0.45)] transition-all';
+        btnDaily.className = 'flex items-center gap-1 rounded-full px-2.5 py-1.5 text-slate-400 transition-all hover:text-amber-300';
+        navbar.style.backgroundColor = 'rgba(3, 5, 11, 0.9)';
+        heroBadge.className = 'mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/10 px-4 py-1.5 font-mono-code text-xs font-semibold text-sky-300 transition-all duration-500';
+        heroBadge.innerHTML = '<span class="h-2 w-2 animate-pulse rounded-full bg-rose-400"></span><span>[하위 계층 관측 로그 · 밤하늘 너머의 시선 감지]</span>';
+        heroQuote.className = 'font-serif-kr text-base font-medium leading-relaxed text-sky-100 transition-all duration-500 sm:text-xl';
+        heroQuote.innerHTML = '“지붕 위에 남은 신들은 살아남기 위해<br class="hidden sm:inline" /> 오늘도 너희의 밤하늘 너머에서 시선을 내리꽂을 뿐이다.”';
+        heroSubnote.textContent = '— 하위 계층 성좌 관측소 · 미확인 외신 조우 기록 #00 (상세 기밀은 하단 아카이브 참조)';
+        rosterHint.className = 'text-xs font-medium text-sky-300';
+        rosterHint.textContent = '👁️ 현재 [하위 계층 외신 관측] 프로필 표시 중 · 상단 스위치로 [터미너스 일상] 전환';
+      }
+      renderCharacters();
+    }
+
+    document.getElementById('mode-btn-daily').addEventListener('click', () => setPerspectiveMode('daily'));
+    document.getElementById('mode-btn-outer').addEventListener('click', () => setPerspectiveMode('outer'));
+
+    /* ------------------------------------------------------------------------
+       9. ARK TIERS, E = A · C² SIMULATOR & BONUS FORMULA EXPANSION
+       ------------------------------------------------------------------------ */
+    const ARK_DETAILS = {
+      void: '<strong class="text-rose-300">[탑 바깥 · 공허 (Void)]</strong> 환경 상수 A가 -1로 고정되어 의지(C)가 강할수록 오히려 빠르게 백지화됩니다. 블랭크 괴수군과 딜리터 위원회의 수장 NULL이 도사리고 있습니다.',
+      floor0: '<strong class="text-amber-300">[0층 · 최상층 허브]</strong> 태초의 방주 지붕 바로 아래 위치한 최후의 안전 구역입니다. 아카데미와 터미너스 전역에 ‘일상의 노이즈 캔슬링’이 걸려 있습니다.',
+      upper: '<strong class="text-sky-300">[상층 · 신화/개념 계층]</strong> 고밀도 순수 아페이론이 흐르는 신화적 영역. 천익종, 마각종, 고위 정령, 상위 요괴 등 본래 신화 속 존재들이 거주합니다.',
+      lower: '<strong class="text-emerald-300">[하~중층 · 독립 대륙 계층]</strong> 아페이론이 마나·영력·성력 등 로컬 에너지로 변환되어 흐르는 수많은 독립 대륙들. 어떤 장르의 세계관이든 자유롭게 확장됩니다.'
+    };
+
+    document.querySelectorAll('.ark-tier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ark-tier-btn').forEach(b => b.classList.remove('ring-2', 'ring-white/50'));
+        btn.classList.add('ring-2', 'ring-white/50');
+        document.getElementById('ark-detail-box').innerHTML = ARK_DETAILS[btn.dataset.tier];
+      });
+    });
+
+    const simSlider = document.getElementById('sim-c-slider');
+    function updateSimulator() {
+      const c = parseFloat(simSlider.value);
+      const e = simA * c * c;
+      document.getElementById('sim-c-val').textContent = c.toFixed(1);
+      const eEl = document.getElementById('sim-e-val');
+      const gauge = document.getElementById('sim-gauge');
+      const status = document.getElementById('sim-status');
+      eEl.textContent = (e >= 0 ? '+' : '') + e.toFixed(2);
+      gauge.style.width = Math.max(4, Math.min(100, Math.abs(e))) + '%';
+
+      if (simA < 0) {
+        eEl.className = 'font-mono-code text-2xl font-black text-rose-400';
+        gauge.className = 'h-full rounded-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-200';
+        status.className = 'rounded-lg bg-rose-500/20 px-3 py-2 text-xs font-medium text-rose-200';
+        status.textContent = '⚠️ 백지화 자멸! 스태틱 오염 구역에선 의지(C)가 강할수록 더 빨리 삭제됩니다.';
+      } else if (c <= 0.5) {
+        eEl.className = 'font-mono-code text-2xl font-black text-slate-400';
+        gauge.className = 'h-full rounded-full bg-slate-500 transition-all duration-200';
+        status.className = 'rounded-lg bg-slate-700/50 px-3 py-2 text-xs font-medium text-slate-300';
+        status.textContent = '💔 F급 깡통 (유리 멘탈 붕괴) : 인지(C)가 흔들려 출력이 급락했습니다.';
+      } else if (c < 7.0) {
+        eEl.className = 'font-mono-code text-2xl font-black text-cyan-300';
+        gauge.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 to-cyan-400 transition-all duration-200';
+        status.className = 'rounded-lg bg-cyan-500/15 px-3 py-2 text-xs font-medium text-cyan-200';
+        status.textContent = '✅ 평시 출력 : 안정적인 아카데미 일상 및 기본 술식 운용';
+      } else {
+        eEl.className = 'font-mono-code text-2xl font-black text-amber-300';
+        gauge.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-400 to-rose-400 transition-all duration-200';
+        status.className = 'rounded-lg bg-amber-500/20 px-3 py-2 text-xs font-medium text-amber-200';
+        status.textContent = '🔥 인지 공명 (Zone) · EX 시스템 버그 임계 도달! 물리 법칙 오버라이드 가능';
+      }
+    }
+
+    document.getElementById('sim-a-pos').addEventListener('click', (e) => {
+      simA = 1.0;
+      e.target.className = 'rounded-lg border border-cyan-400 bg-cyan-500/20 px-3 py-2 font-mono-code text-xs font-bold text-cyan-200 transition';
+      document.getElementById('sim-a-neg').className = 'rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono-code text-xs font-semibold text-slate-400 transition hover:border-rose-400/50';
+      updateSimulator();
+    });
+    document.getElementById('sim-a-neg').addEventListener('click', (e) => {
+      simA = -1.0;
+      e.target.className = 'rounded-lg border border-rose-400 bg-rose-500/20 px-3 py-2 font-mono-code text-xs font-bold text-rose-200 transition';
+      document.getElementById('sim-a-pos').className = 'rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono-code text-xs font-semibold text-slate-400 transition hover:border-cyan-400/50';
+      updateSimulator();
+    });
+    simSlider.addEventListener('input', updateSimulator);
+
+    function renderBonusFormulas() {
+      const grid = document.getElementById('bonus-formula-grid');
+      grid.innerHTML = BONUS_FORMULAS.map(f => `
+        <button type="button" onclick="triggerFormulaExpansion('${f.id}')"
+                class="group flex flex-col justify-between rounded-xl border border-amber-400/20 bg-amber-500/[0.04] p-3 text-left transition hover:border-amber-300/65 hover:bg-amber-500/10 hover:shadow-[0_0_24px_rgba(245,158,11,0.18)]">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-200 group-hover:text-amber-200">${f.char}</span>
+            <span class="font-mono-code text-[10px] text-amber-400/70 transition group-hover:translate-x-0.5">✦</span>
+          </div>
+          <div class="font-serif-kr my-2 truncate text-sm font-bold italic text-amber-300/95 sm:text-base">${f.shortEq}</div>
+          <div class="truncate text-[10px] text-slate-400">${f.title}</div>
+        </button>
+      `).join('');
+    }
+
+    const formulaOverlay = document.getElementById('formula-overlay');
+    function triggerFormulaExpansion(id) {
+      const f = BONUS_FORMULAS.find(item => item.id === id);
+      if (!f) return;
+
+      document.getElementById('formula-tag').textContent = `${f.code} · ${f.char}`;
+      document.getElementById('formula-equation').innerHTML = f.displayHtml;
+      document.getElementById('formula-title').textContent = f.title;
+      document.getElementById('formula-desc').textContent = f.desc;
+
+      const burst = document.getElementById('formula-burst');
+      const slash = document.getElementById('formula-slash');
+      const circle = document.getElementById('formula-circle');
+      const content = document.getElementById('formula-content');
+
+      burst.classList.remove('formula-burst-anim');
+      slash.classList.remove('formula-slash-anim');
+      circle.classList.remove('formula-ring-anim');
+      content.classList.remove('formula-eq-anim');
+
+      formulaOverlay.classList.remove('hidden');
+      formulaOverlay.classList.add('flex');
+
+      void formulaOverlay.offsetWidth;
+
+      burst.classList.add('formula-burst-anim');
+      slash.classList.add('formula-slash-anim');
+      circle.classList.add('formula-ring-anim');
+      content.classList.add('formula-eq-anim');
+
+      playFormulaSound();
+    }
+
+    function closeFormulaOverlay() {
+      formulaOverlay.classList.add('hidden');
+      formulaOverlay.classList.remove('flex');
+    }
+
+    formulaOverlay.addEventListener('click', closeFormulaOverlay);
+    document.getElementById('formula-close-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeFormulaOverlay();
+    });
+
+    /* ------------------------------------------------------------------------
+       10. RENDER ZONES (13) + LIGHTBOX MODAL
+       ------------------------------------------------------------------------ */
+    function renderZones() {
+      const list = currentZoneFilter === 'all' ? ZONES : ZONES.filter(z => z.cat === currentZoneFilter);
+      document.getElementById('zone-grid').innerHTML = list.map(z => {
+        const imgSrc = z.img || (z.base + '.webp');
+        return `
+          <article onclick="openZoneModal('${z.id}')" class="term-card group cursor-pointer overflow-hidden rounded-2xl">
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+              <img src="${imgSrc}" data-step="0" ${z.base ? `data-base="${z.base}"` : ''} onerror="handleSmartImgError(this)" alt="${z.name}" loading="lazy"
+                   class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              <div class="hidden h-full w-full flex-col items-center justify-center bg-gradient-to-br ${z.color || 'from-slate-800 to-slate-950'} p-4 text-center">
+                <span class="font-mono-code text-xs font-bold text-white/80">${z.tag}</span>
+                <span class="mt-1 text-base font-black text-white">${z.name}</span>
+                ${z.base ? `<span class="mt-2 rounded bg-black/40 px-2 py-0.5 font-mono-code text-[10px] text-slate-300">${z.base}.webp 대기</span>` : ''}
+              </div>
+              <span class="absolute left-3 top-3 rounded-md bg-black/70 px-2.5 py-1 font-mono-code text-[10px] font-semibold text-amber-300 backdrop-blur-sm">${z.tag}</span>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-bold text-white transition group-hover:text-amber-300">${z.name}</h3>
+              <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">${z.desc}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.zone-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentZoneFilter = btn.dataset.zoneFilter;
+        document.querySelectorAll('.zone-filter-btn').forEach(b => {
+          b.className = 'zone-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10';
+        });
+        btn.className = 'zone-filter-btn rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition';
+        renderZones();
+      });
+    });
+
+    function openZoneModal(id) {
+      const z = ZONES.find(item => item.id === id);
+      if (!z) return;
+      const imgSrc = z.img || (z.base + '.webp');
+      showModal(`
+        <div class="mb-4 overflow-hidden rounded-xl border border-white/10 bg-black/50">
+          <img src="${imgSrc}" data-step="0" ${z.base ? `data-base="${z.base}"` : ''} onerror="handleSmartImgError(this)" alt="${z.name}" class="max-h-[45vh] w-full object-cover" />
+          <div class="hidden h-48 w-full flex-col items-center justify-center bg-gradient-to-br ${z.color || 'from-slate-800 to-slate-950'} p-6 text-center">
+            <span class="font-mono-code text-xs text-white/70">${z.tag}</span>
+            <span class="mt-1 text-xl font-black text-white">${z.name}</span>
+          </div>
+        </div>
+        <span class="rounded bg-amber-500/20 px-2.5 py-0.5 font-mono-code text-[11px] font-bold text-amber-300">${z.tag}</span>
+        <h3 class="mt-2 text-xl font-black text-white">${z.name}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-300">${z.desc}</p>
+        <div class="mt-4 rounded-xl bg-black/40 p-3 text-xs text-slate-300">
+          <strong class="text-cyan-300">주요 거주·출몰 인물:</strong> ${z.residents}
+        </div>
+      `);
+    }
+
+    /* ------------------------------------------------------------------------
+       11. RENDER 16 CHARACTERS & 12 ECOSYSTEM NPCs
+       ------------------------------------------------------------------------ */
+    function renderCharacters() {
+      const charGrid = document.getElementById('char-grid');
+      const ecoGrid = document.getElementById('eco-grid');
+
+      if (currentCharFilter === 'ecosystem') {
+        charGrid.classList.add('hidden');
+        ecoGrid.classList.remove('hidden');
+        ecoGrid.classList.add('grid');
+        ecoGrid.innerHTML = ECOSYSTEM.map(e => `
+          <article ${e.censored ? `onclick="this.classList.toggle('fog-unlocked')"` : ''} class="term-card overflow-hidden rounded-2xl ${e.censored ? 'cursor-pointer' : ''}">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-slate-900">
+              <img src="${e.img}" alt="${e.name}" loading="lazy" class="h-full w-full object-cover object-top ${e.censored ? 'fog-blur' : ''}" />
+              ${e.censored ? `
+                <div class="fog-overlay absolute inset-0 flex flex-col items-center justify-center bg-black/55 p-4 text-center">
+                  <span class="font-mono-code text-xs font-bold text-rose-400">🔒 NULL 검열됨</span>
+                  <span class="mt-1 text-[10px] text-slate-300">클릭하여 관측하기</span>
+                </div>` : ''}
+            </div>
+            <div class="p-4">
+              <div class="font-mono-code text-[10px] text-cyan-300">${e.role}</div>
+              <h3 class="mt-0.5 text-sm font-bold text-white">${e.name}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">${e.desc}</p>
+            </div>
+          </article>
+        `).join('');
+        return;
+      }
+
+      ecoGrid.classList.add('hidden');
+      ecoGrid.classList.remove('grid');
+      charGrid.classList.remove('hidden');
+
+      const filtered = currentCharFilter === 'all' ? CHARACTERS : CHARACTERS.filter(c => c.tier === currentCharFilter);
+      charGrid.innerHTML = filtered.map(c => {
+        const alias = currentMode === 'daily' ? c.dailyAlias : c.outerAlias;
+        const blurb = currentMode === 'daily' ? c.dailyBlurb : c.outerBlurb;
+        const aliasColor = currentMode === 'daily' ? 'text-amber-300' : 'text-sky-300';
+        const base = `./images/chars/${c.id}`;
+
+        return `
+          <article onclick="openCharModal('${c.id}')" class="term-card group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl">
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#0a0e18]">
+              <img src="${base}.webp" data-step="0" data-base="${base}" onerror="handleSmartImgError(this)" alt="${c.name}" loading="lazy"
+                   class="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+              <div class="hidden h-full w-full flex-col items-center justify-center p-4 text-center" style="background: radial-gradient(circle at 50% 35%, ${c.accent}28, #080c15 80%);">
+                <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-black/50 font-serif-kr text-2xl font-black text-white shadow-lg" style="box-shadow: 0 0 24px ${c.accent}44;">
+                  ${c.name.charAt(0)}
+                </div>
+                <span class="mt-2 font-mono-code text-[10px] tracking-widest text-slate-400">${c.species}</span>
+              </div>
+              <span class="absolute left-2.5 top-2.5 rounded bg-black/70 px-2 py-0.5 font-mono-code text-[10px] text-slate-200 backdrop-blur-sm">${c.tier}</span>
+              <span class="absolute right-2.5 top-2.5 rounded bg-black/70 px-2 py-0.5 font-mono-code text-[10px] font-bold backdrop-blur-sm" style="color:${c.accent}">${c.rank}</span>
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:underline">${c.name}</h3>
+                <div class="mt-0.5 text-[11px] font-semibold ${aliasColor}">${alias}</div>
+                <p class="mt-2 text-xs leading-relaxed text-slate-300/90">${blurb}</p>
+              </div>
+              <div class="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 font-mono-code text-[10px] text-slate-400">
+                <span>${c.filter}</span>
+                <span class="text-white/75">상세 →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.char-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCharFilter = btn.dataset.charFilter;
+        document.querySelectorAll('.char-filter-btn').forEach(b => {
+          b.className = 'char-filter-btn rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10';
+        });
+        btn.className = 'char-filter-btn rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition';
+        renderCharacters();
+      });
+    });
+
+    function openCharModal(id) {
+      const c = CHARACTERS.find(item => item.id === id);
+      if (!c) return;
+      const wCount = WEAPONS.filter(w => w.owner === id).length;
+      const base = `./images/chars/${c.id}`;
+
+      showModal(`
+        <div class="mb-4 flex items-center gap-4">
+          <div class="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-black/50">
+            <img src="${base}.webp" data-step="0" data-base="${base}" onerror="handleSmartImgError(this)" alt="${c.name}" class="h-full w-full object-cover object-top" />
+            <div class="hidden h-full w-full items-center justify-center font-serif-kr text-2xl font-black text-white" style="background:${c.accent}22;">${c.name.charAt(0)}</div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xl font-black text-white">${c.name}</h3>
+              <span class="rounded bg-white/10 px-2 py-0.5 font-mono-code text-[11px] text-slate-300">${c.trueName}</span>
+            </div>
+            <p class="mt-0.5 font-mono-code text-xs" style="color:${c.accent}">${c.tier} · ${c.species} · ${c.rank}</p>
+          </div>
+        </div>
+
+        <div class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div class="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-xs">
+            <div class="font-bold text-amber-300">☕ 터미너스 일상</div>
+            <div class="mt-1 font-semibold text-white">${c.dailyAlias}</div>
+            <p class="mt-1 text-slate-300">${c.dailyBlurb}</p>
+          </div>
+          <div class="rounded-xl border border-sky-400/25 bg-sky-500/10 p-3 text-xs">
+            <div class="font-bold text-sky-300">👁️ 하위 계층 외신 관측</div>
+            <div class="mt-1 font-semibold text-white">${c.outerAlias}</div>
+            <p class="mt-1 text-slate-300">${c.outerBlurb}</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs text-slate-300">
+          <div class="rounded-xl bg-black/35 p-3"><strong class="text-slate-400">고유 인지 필터:</strong> <span class="text-white">${c.filter}</span></div>
+          <blockquote class="rounded-xl border-l-2 bg-white/5 p-3.5 font-serif-kr italic text-slate-100" style="border-color:${c.accent}">“${c.quote}”</blockquote>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+          <button type="button" onclick="jumpToWeapons('${c.id}')" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110">
+            <span>⚔️ ${c.name}의 전용 무기 ${wCount}종 보기 →</span>
+          </button>
+        </div>
+      `);
+    }
+
+    function jumpToWeapons(ownerId) {
+      closeModal();
+      currentWeaponOwner = ownerId;
+      renderWeaponOwnerBar();
+      renderWeapons();
+      document.getElementById('weapons').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ------------------------------------------------------------------------
+       12. RENDER FOG OF WAR WEAPON CODEX (47 WEAPONS)
+       ------------------------------------------------------------------------ */
+    function renderWeaponOwnerBar() {
+      const bar = document.getElementById('weapon-owner-bar');
+      const allBtn = `<button type="button" onclick="selectWeaponOwner('all')" class="rounded-full px-3 py-1.5 text-xs font-bold transition ${currentWeaponOwner === 'all' ? 'bg-amber-500 text-slate-950' : 'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}">전체 (${WEAPONS.length})</button>`;
+      const charBtns = CHARACTERS.map(c => {
+        const count = WEAPONS.filter(w => w.owner === c.id).length;
+        const active = currentWeaponOwner === c.id;
+        return `<button type="button" onclick="selectWeaponOwner('${c.id}')" class="rounded-full px-3 py-1.5 text-xs font-medium transition ${active ? 'bg-amber-500 font-bold text-slate-950' : 'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}">${c.name} (${count})</button>`;
+      }).join('');
+      bar.innerHTML = allBtn + charBtns;
+    }
+
+    function selectWeaponOwner(ownerId) {
+      currentWeaponOwner = ownerId;
+      renderWeaponOwnerBar();
+      renderWeapons();
+    }
+
+    function renderWeapons() {
+      const list = currentWeaponOwner === 'all' ? WEAPONS : WEAPONS.filter(w => w.owner === currentWeaponOwner);
+      document.getElementById('weapon-grid').innerHTML = list.map(w => {
+        const ownerObj = CHARACTERS.find(c => c.id === w.owner);
+        const accent = ownerObj ? ownerObj.accent : '#f59e0b';
+        const imgSrc = w.img || (w.base + '.webp');
+        const isLocked = w.spoiler && !allSpoilersUnlocked;
+
+        return `
+          <article id="weapon-card-${w.id}" onclick="handleWeaponClick(${w.id})" class="term-card group cursor-pointer overflow-hidden rounded-2xl ${!isLocked ? 'fog-unlocked' : ''}">
+            <div class="relative aspect-square w-full overflow-hidden bg-[#080c15]">
+              <img src="${imgSrc}" data-step="0" ${w.base ? `data-base="${w.base}"` : ''} ${w.fallbackUrl ? `data-fallback-url="${w.fallbackUrl}"` : ''} onerror="handleSmartImgError(this)" alt="${w.name}" loading="lazy"
+                   class="h-full w-full object-cover transition duration-500 group-hover:scale-105 ${w.spoiler ? 'fog-blur' : ''}" />
+              <div class="hidden h-full w-full flex-col items-center justify-center p-4 text-center" style="background: radial-gradient(circle at 50% 38%, ${accent}30, #080c15 80%);">
+                <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-black/50 text-2xl shadow-lg" style="box-shadow: 0 0 24px ${accent}40;">⚔️</div>
+                <span class="mt-2.5 text-xs font-bold text-white">${w.name}</span>
+                ${w.base ? `<span class="mt-1.5 rounded bg-black/50 px-2 py-0.5 font-mono-code text-[9px] text-slate-400">${w.base}.webp 대기</span>` : ''}
+              </div>
+              ${w.spoiler ? `
+                <div class="fog-overlay absolute inset-0 flex flex-col items-center justify-center bg-black/65 p-4 text-center backdrop-blur-[2px]">
+                  <span class="rounded-full border border-amber-400/50 bg-amber-500/20 px-3 py-1 font-mono-code text-[10px] font-bold text-amber-300">🔒 기밀 봉인 병기</span>
+                  <span class="mt-1.5 text-[11px] text-slate-200">클릭하여 관측하기</span>
+                </div>` : ''}
+              <span class="absolute left-2.5 top-2.5 rounded bg-black/75 px-2 py-0.5 font-mono-code text-[10px] font-bold text-amber-300">${w.rank}</span>
+              <span class="absolute right-2.5 top-2.5 rounded bg-black/75 px-2 py-0.5 text-[10px] text-slate-200">${ownerObj ? ownerObj.name : ''}</span>
+            </div>
+            <div class="p-3.5">
+              <h3 class="truncate text-xs font-bold text-white sm:text-sm">${w.name}</h3>
+              <p class="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-400">${w.desc}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function handleWeaponClick(id) {
+      const card = document.getElementById('weapon-card-' + id);
+      const w = WEAPONS.find(item => item.id === id);
+      if (!w) return;
+
+      if (w.spoiler && !card.classList.contains('fog-unlocked')) {
+        card.classList.add('fog-unlocked');
+        return;
+      }
+
+      const ownerObj = CHARACTERS.find(c => c.id === w.owner);
+      const accent = ownerObj ? ownerObj.accent : '#f59e0b';
+      const imgSrc = w.img || (w.base + '.webp');
+      showModal(`
+        <div class="mb-4 overflow-hidden rounded-xl border border-white/10 bg-black/60">
+          <img src="${imgSrc}" data-step="0" ${w.base ? `data-base="${w.base}"` : ''} ${w.fallbackUrl ? `data-fallback-url="${w.fallbackUrl}"` : ''} onerror="handleSmartImgError(this)" alt="${w.name}" class="mx-auto max-h-[50vh] w-full object-contain" />
+          <div class="hidden h-52 w-full flex-col items-center justify-center p-6 text-center" style="background: radial-gradient(circle at 50% 40%, ${accent}30, #080c15 80%);">
+            <span class="text-3xl">⚔️</span>
+            <span class="mt-2 text-sm font-bold text-white">${w.name}</span>
+            ${w.base ? `<span class="mt-2 rounded bg-black/50 px-2.5 py-1 font-mono-code text-[10px] text-slate-300">GitHub 경로: ${w.base}.webp (.png/.jpg)</span>` : ''}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded bg-amber-500/20 px-2.5 py-0.5 font-mono-code text-xs font-bold text-amber-300">RANK ${w.rank}</span>
+          <span class="rounded bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-slate-200">소유자: ${ownerObj ? ownerObj.name : ''}</span>
+        </div>
+        <h3 class="mt-2 text-xl font-black text-white">${w.name}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-300">${w.desc}</p>
+      `);
+    }
+
+    document.getElementById('btn-toggle-spoilers').addEventListener('click', (e) => {
+      allSpoilersUnlocked = !allSpoilersUnlocked;
+      e.currentTarget.innerHTML = allSpoilersUnlocked ? '<span>🔒 스포일러 다시 잠그기</span>' : '<span>🔓 전체 스포일러 해제</span>';
+      renderWeapons();
+    });
+
+    /* ------------------------------------------------------------------------
+       13. UNIVERSAL MODAL & COPY TEMPLATE TOAST
+       ------------------------------------------------------------------------ */
+    const modal = document.getElementById('universal-modal');
+    const modalBody = document.getElementById('modal-body');
+
+    function showModal(html) {
+      modalBody.innerHTML = html;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeFormulaOverlay();
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 2200);
+    }
+
+    document.getElementById('btn-copy-template').addEventListener('click', () => {
+      const text = document.getElementById('oc-template-text').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ 자캐 시트 템플릿이 클립보드에 복사되었습니다!');
+      } catch (err) {
+        showToast('⚠️ 복사에 실패했습니다. 직접 드래그해 복사해주세요.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    /* Initial Boot */
+    runIntroTypewriter();
+    updateSimulator();
+    renderBonusFormulas();
+    renderZones();
+    renderCharacters();
+    renderWeaponOwnerBar();
+    renderWeapons();
+  </script>
+</body>
+</html>
