@@ -401,6 +401,7 @@
       <!-- Anchor Navigation (Desktop) -->
       <nav class="hidden items-center gap-5 text-xs font-medium text-slate-300 xl:flex">
         <a href="#world" class="transition hover:text-white">① 세계관·차원탑</a>
+        <a href="#ark-map" class="transition hover:text-white">🗺️ 방주 구조도</a>
         <a href="#zones" class="transition hover:text-white">② 구역·계층(13)</a>
         <a href="#characters" class="transition hover:text-white">③ 19인·생태계</a>
         <a href="#weapons" class="transition hover:text-white">④ 무기 도감(47)</a>
@@ -438,6 +439,7 @@
     <!-- Mobile Quick Nav Strip -->
     <div class="flex gap-2 overflow-x-auto border-t border-white/5 px-4 py-2 text-[11px] font-medium text-slate-300 xl:hidden">
       <a href="#world" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">① 세계관</a>
+      <a href="#ark-map" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">🗺️ 구조도</a>
       <a href="#zones" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">② 구역(13)</a>
       <a href="#characters" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">③ 19인·생태계</a>
       <a href="#weapons" class="shrink-0 rounded-full bg-white/5 px-3 py-1 hover:bg-white/10">④ 무기(47)</a>
@@ -782,7 +784,469 @@
         <div id="bonus-formula-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"></div>
       </div>
     </section>
+    <!-- ========================================================================
+     SECTION: INTERACTIVE CONCENTRIC ARK MAP (PURE HTML/SVG)
+======================================================================== -->
+<section id="ark-map" class="mb-24 scroll-mt-28">
+  <style>
+    #ark-map .ark-node {
+      cursor: pointer;
+      transition: transform 0.22s ease, filter 0.22s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    #ark-map .ark-node:hover {
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
+      transform: scale(1.05);
+    }
+    #ark-map .ark-node.is-selected {
+      filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.9));
+    }
+    #ark-map .ark-spin-slow {
+      animation: arkSpinSlow 95s linear infinite;
+      transform-origin: 400px 400px;
+    }
+    #ark-map .ark-spin-rev {
+      animation: arkSpinRev 130s linear infinite;
+      transform-origin: 400px 400px;
+    }
+    #ark-map .ark-pulse {
+      animation: arkPulse 2.4s ease-in-out infinite;
+    }
+    #ark-map .ark-beam {
+      stroke-dasharray: 8 7;
+      animation: arkBeamFlow 1.6s linear infinite;
+      opacity: 0.42;
+      transition: opacity 0.3s ease, stroke-width 0.3s ease;
+    }
+    #ark-map.alert-active .ark-beam {
+      opacity: 0.98;
+      stroke-width: 4;
+    }
+    #ark-map .ark-alert-only {
+      opacity: 0.28;
+      transition: opacity 0.3s ease;
+    }
+    #ark-map.alert-active .ark-alert-only {
+      opacity: 1;
+    }
+    @keyframes arkSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes arkSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes arkPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    @keyframes arkBeamFlow { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+  </style>
 
+  <!-- 섹션 헤더 & 적월 경보 토글 -->
+  <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="font-mono-code text-[11px] font-bold tracking-widest text-cyan-400">
+        COSMOLOGY MAP · THE LAYERED ARK
+      </div>
+      <h2 class="mt-1 font-serif-kr text-2xl font-black text-white sm:text-3xl">
+        동심원 방주 구조도 <span class="text-base font-medium text-slate-400">(차원탑 단면)</span>
+      </h2>
+      <p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
+        바깥 발산 공간(A = -1)부터 아르케 지붕, 0층 터미너스 링, 내부 차원 구체(1~∞계층)까지 각 영역을 클릭해 확인하세요.
+      </p>
+    </div>
+
+    <button id="arkMap_alertBtn" type="button"
+      class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 transition hover:bg-rose-500/25">
+      <span id="arkMap_alertDot" class="h-2 w-2 rounded-full bg-rose-400"></span>
+      <span>적월 · 천장 균열 경보</span>
+    </button>
+  </div>
+
+  <!-- 메인 그리드: 좌측 SVG 구조도 + 우측 상세 관측 패널 -->
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <!-- 좌측 SVG 맵 -->
+    <div class="term-card relative overflow-hidden rounded-2xl p-3 sm:p-5 lg:col-span-7">
+      <div class="relative mx-auto aspect-square w-full max-w-[620px]">
+        <svg viewBox="0 0 800 800" class="h-full w-full select-none" role="img" aria-label="터미너스 동심원 방주 세계관 구조도">
+          <defs>
+            <radialGradient id="arkVoidBg" cx="50%" cy="50%" r="54%">
+              <stop offset="0%" stop-color="#0b1224" />
+              <stop offset="56%" stop-color="#070b15" />
+              <stop offset="100%" stop-color="#02040a" />
+            </radialGradient>
+            <radialGradient id="arkCoreBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#131f3a" />
+              <stop offset="72%" stop-color="#091022" />
+              <stop offset="100%" stop-color="#050914" />
+            </radialGradient>
+            <radialGradient id="arkBloodMoonGrad" cx="38%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fda4af" />
+              <stop offset="45%" stop-color="#e11d48" />
+              <stop offset="100%" stop-color="#4c0519" />
+            </radialGradient>
+            <filter id="arkGlowCyan" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="arkGlowRed" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <marker id="arkArrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+            </marker>
+            <!-- 원형 텍스트 경로 -->
+            <path id="arkTerminusTopArc" d="M 140 400 A 260 260 0 0 1 660 400" />
+            <path id="arkTerminusBotArc" d="M 664 400 A 264 264 0 0 1 136 400" />
+          </defs>
+
+          <!-- 0. 바깥 발산 공간 (클릭 가능) -->
+          <g class="ark-node" data-ark-id="void">
+            <rect x="0" y="0" width="800" height="800" rx="24" fill="url(#arkVoidBg)" />
+            <!-- 배경 그리드 & 별빛 -->
+            <g stroke="#334155" stroke-opacity="0.22" stroke-width="1">
+              <circle cx="400" cy="400" r="355" fill="none" stroke-dasharray="3 8" />
+              <line x1="400" y1="20" x2="400" y2="780" stroke-dasharray="2 10" />
+              <line x1="20" y1="400" x2="780" y2="400" stroke-dasharray="2 10" />
+            </g>
+            <!-- 4방향 차원 발산 화살표 -->
+            <g stroke="#f43f5e" stroke-opacity="0.72" stroke-width="2.2" marker-end="url(#arkArrowRed)">
+              <line x1="158" y1="158" x2="78" y2="78" />
+              <line x1="642" y1="158" x2="722" y2="78" />
+              <line x1="158" y1="642" x2="78" y2="722" />
+              <line x1="642" y1="642" x2="722" y2="722" />
+            </g>
+            <text x="400" y="42" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700" letter-spacing="1.2">
+              아르케 지붕 밖 · 차원 발산 공간 (공허 / A = -1)
+            </text>
+            <text x="400" y="62" text-anchor="middle" fill="#64748b" font-size="11">
+              관측이 끊겨 좌표가 사방으로 발산하는 블랭크 · 외부 위협 영역
+            </text>
+          </g>
+
+          <!-- 1. 아르케 지붕 (최외곽 방화벽 링) -->
+          <g class="ark-node" data-ark-id="roof">
+            <circle cx="400" cy="400" r="308" fill="none" stroke="#38bdf8" stroke-width="10" stroke-opacity="0.22" filter="url(#arkGlowCyan)" />
+            <circle cx="400" cy="400" r="308" fill="none" stroke="#7dd3fc" stroke-width="3.2" stroke-dasharray="1800 52" stroke-dashoffset="162" />
+            <circle cx="400" cy="400" r="316" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="4 10" class="ark-spin-slow" />
+            <text x="400" y="84" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">
+              ▲ 아르케 지붕 (존재 확정 방화벽) ▲
+            </text>
+          </g>
+
+          <!-- 2. 0층 터미너스 방주 링 (회색 구역 · 외벽=절망의 철책선) -->
+          <g class="ark-node" data-ark-id="terminus">
+            <circle cx="400" cy="400" r="266" fill="none" stroke="#334155" stroke-width="64" stroke-opacity="0.72" />
+            <circle cx="400" cy="400" r="298" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" stroke-opacity="0.8" />
+            <circle cx="400" cy="400" r="234" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-opacity="0.55" />
+            <circle cx="400" cy="400" r="266" fill="none" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.32" stroke-dasharray="2 12" class="ark-spin-rev" />
+            <text fill="#fde68a" font-size="12.5" font-weight="700" letter-spacing="1">
+              <textPath href="#arkTerminusTopArc" startOffset="50%" text-anchor="middle">
+                0층 · 메트로폴리스 터미너스 &amp; 초월 아카데미 (방주 링)
+              </textPath>
+            </text>
+            <text fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="0.8">
+              <textPath href="#arkTerminusBotArc" startOffset="50%" text-anchor="middle">
+                최외곽 외벽 : 절망의 철책선 (스태틱 방어선)
+              </textPath>
+            </text>
+          </g>
+
+          <!-- 3. 내부 차원 성역 배경 -->
+          <circle cx="400" cy="400" r="232" fill="url(#arkCoreBg)" />
+          <g stroke="#38bdf8" stroke-opacity="0.12" fill="none">
+            <circle cx="400" cy="400" r="165" stroke-dasharray="3 6" />
+            <circle cx="400" cy="400" r="95" stroke-dasharray="2 6" />
+          </g>
+
+          <!-- 천장 미세 균열 + 혈액 조석 침투 빔 (적월 -> 제5계층) -->
+          <g pointer-events="none">
+            <line x1="733" y1="570" x2="532" y2="467" stroke="#f43f5e" stroke-width="2.5" class="ark-beam" filter="url(#arkGlowRed)" />
+            <!-- 지붕 균열 표시 (674, 540) -->
+            <g class="ark-alert-only">
+              <circle cx="674" cy="540" r="15" fill="#e11d48" fill-opacity="0.28" class="ark-pulse" />
+              <polyline points="665,526 676,537 669,544 683,554" fill="none" stroke="#fda4af" stroke-width="2.4" stroke-linecap="round" />
+              <text x="652" y="514" text-anchor="middle" fill="#fda4af" font-size="10.5" font-weight="700">천장 균열</text>
+            </g>
+          </g>
+
+          <!-- 4. 적월 본체 (지붕 바깥 남동측) -->
+          <g class="ark-node" data-ark-id="bloodmoon">
+            <circle cx="733" cy="570" r="36" fill="#e11d48" fill-opacity="0.22" filter="url(#arkGlowRed)" class="ark-pulse" />
+            <circle cx="733" cy="570" r="26" fill="url(#arkBloodMoonGrad)" stroke="#fda4af" stroke-width="1.8" />
+            <text x="733" y="574" text-anchor="middle" fill="#fff1f2" font-size="12" font-weight="800">적월</text>
+            <text x="733" y="612" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">지붕 밖 재앙 천체</text>
+          </g>
+
+          <!-- 5. 내부 차원 구체군 (제1계층 ~ 제7계층 + ∞계층) -->
+          <!-- 제1계층 -->
+          <g class="ark-node" data-ark-id="layer1">
+            <circle cx="335" cy="275" r="34" fill="#0ea5e9" fill-opacity="0.24" stroke="#38bdf8" stroke-width="2" />
+            <text x="335" y="272" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="800">제1계층</text>
+            <text x="335" y="287" text-anchor="middle" fill="#7dd3fc" font-size="9.5">백설의 용맥</text>
+          </g>
+
+          <!-- 제2계층 -->
+          <g class="ark-node" data-ark-id="layer2">
+            <circle cx="475" cy="270" r="37" fill="#f43f5e" fill-opacity="0.22" stroke="#fb7185" stroke-width="2" />
+            <text x="475" y="267" text-anchor="middle" fill="#ffe4e6" font-size="12" font-weight="800">제2계층</text>
+            <text x="475" y="282" text-anchor="middle" fill="#fda4af" font-size="9.5">백귀야행 동방</text>
+          </g>
+
+          <!-- 제3계층 -->
+          <g class="ark-node" data-ark-id="layer3">
+            <circle cx="275" cy="395" r="36" fill="#eab308" fill-opacity="0.22" stroke="#facc15" stroke-width="2" />
+            <text x="275" y="392" text-anchor="middle" fill="#fef9c3" font-size="12" font-weight="800">제3계층</text>
+            <text x="275" y="407" text-anchor="middle" fill="#fde047" font-size="9.5">율법과 심연</text>
+          </g>
+
+          <!-- 제4계층 -->
+          <g class="ark-node" data-ark-id="layer4">
+            <circle cx="390" cy="398" r="35" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="2" />
+            <text x="390" y="395" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="800">제4계층</text>
+            <text x="390" y="410" text-anchor="middle" fill="#6ee7b7" font-size="9.5">세계수·심해</text>
+          </g>
+
+          <!-- 제5계층 (적월 조석 직격 위치) -->
+          <g class="ark-node" data-ark-id="layer5">
+            <circle cx="532" cy="467" r="44" fill="#e11d48" fill-opacity="0.18" class="ark-alert-only ark-pulse" />
+            <circle cx="532" cy="467" r="37" fill="#be123c" fill-opacity="0.32" stroke="#f43f5e" stroke-width="2.4" />
+            <text x="532" y="463" text-anchor="middle" fill="#fff1f2" font-size="12" font-weight="800">제5계층</text>
+            <text x="532" y="478" text-anchor="middle" fill="#fda4af" font-size="9.5">적월·천문탑</text>
+          </g>
+
+          <!-- 제6계층 -->
+          <g class="ark-node" data-ark-id="layer6">
+            <circle cx="310" cy="512" r="32" fill="#a855f7" fill-opacity="0.22" stroke="#c084fc" stroke-width="2" />
+            <text x="310" y="509" text-anchor="middle" fill="#f3e8ff" font-size="12" font-weight="800">제6계층</text>
+            <text x="310" y="524" text-anchor="middle" fill="#d8b4fe" font-size="9.5">사기와 번영</text>
+          </g>
+
+          <!-- 제7계층 (현실 지구) -->
+          <g class="ark-node" data-ark-id="layer7">
+            <circle cx="420" cy="542" r="28" fill="#2563eb" fill-opacity="0.26" stroke="#60a5fa" stroke-width="2" />
+            <text x="420" y="539" text-anchor="middle" fill="#dbeafe" font-size="11.5" font-weight="800">제7계층</text>
+            <text x="420" y="553" text-anchor="middle" fill="#93c5fd" font-size="9">푸른 행성</text>
+          </g>
+
+          <!-- 미관측 무한 계층군 -->
+          <g class="ark-node" data-ark-id="layerInf">
+            <circle cx="508" cy="360" r="23" fill="#64748b" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3" />
+            <circle cx="468" cy="340" r="7" fill="#94a3b8" fill-opacity="0.35" />
+            <circle cx="545" cy="388" r="6" fill="#94a3b8" fill-opacity="0.35" />
+            <circle cx="362" cy="572" r="6" fill="#94a3b8" fill-opacity="0.3" />
+            <text x="508" y="364" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">∞계층</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 모바일/빠른 선택용 칩 버튼 -->
+      <div id="arkMap_chips" class="mt-3 flex flex-wrap justify-center gap-1.5 border-t border-white/10 pt-3"></div>
+    </div>
+
+    <!-- 우측 상세 관측 패널 -->
+    <div class="term-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
+      <div id="arkMap_detail"></div>
+
+      <div class="mt-5 rounded-xl border border-white/10 bg-black/35 p-3.5 text-[11px] leading-relaxed text-slate-400">
+        <div class="font-mono-code font-bold text-amber-300">📌 차원탑 명칭 안내</div>
+        <p class="mt-1">
+          물리적 외형은 아르케 지붕이 감싼 <strong class="text-slate-200">동심원 방주</strong> 구조이지만,
+          내부 차원 구체들을 에너지 밀도와 위상 서열(1~∞계층)로 분류해 관리하기 때문에 편의상 <strong class="text-slate-200">‘차원탑’</strong>이라 부릅니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ARK_DATA = {
+        terminus: {
+          chip: "0층 터미너스",
+          badge: "0층 · 최외곽 방주 링",
+          color: "#f59e0b",
+          title: "메트로폴리스 터미너스 & 초월 아카데미",
+          formula: "순수 아페이론 · E = A · C² (일상 노이즈 캔슬링)",
+          loc: "아르케 지붕 바로 안쪽 회색 링 (외벽 = 절망의 철책선)",
+          desc: "멸망한 차원의 난민과 통제 불능의 초월자들을 수용하는 최후의 안식처이자 자원 소비 허브. 회색 링 형태로 내부 차원 구체 전체를 감싸고 있어, 어느 계층에서 고개를 들어도 밤하늘(차원막) 너머로 터미너스가 연결됩니다.",
+          keyInfo: "주요 구역: 초월 아카데미 · 바벨 1~3구역 · 정크 야드 · 콜로세움 돔 · 절망의 철책선"
+        },
+        roof: {
+          chip: "아르케 지붕",
+          badge: "최외곽 방화벽 · 루트 서버",
+          color: "#38bdf8",
+          title: "아르케 지붕 (존재 확정 관측 결계)",
+          formula: "태초의 백룡 아르케 산화 · 자동 관측 방화벽",
+          loc: "발산 공간(A = -1)과 0층 터미너스 사이의 최외곽 경계막",
+          desc: "세계 전체가 바깥의 공허로 흩어지지 않도록 현실 좌표를 고정해 두는 최후의 지붕. 과거 알(이아) 도난 사건 당시 생긴 미세한 균열을 막기 위해 아르케가 스스로 산화해 자동 루트 서버로 고정되었습니다.",
+          keyInfo: "현재 상태: 남동측(제5계층 방향)에 미세 균열 잔존 — 블랭크·적월 파동 유입 통로"
+        },
+        void: {
+          chip: "지붕 밖 공허",
+          badge: "외부 발산 공간 · 극위험",
+          color: "#f43f5e",
+          title: "차원 발산 공간 (공허 / 블랭크 영역)",
+          formula: "오염 아페이론 A = -1 · E = -C² (스태틱)",
+          loc: "아르케 지붕 바깥 전역",
+          desc: "관측이 끊겨 좌표가 사방으로 무한 발산하는 공허. 의지(C)가 강할수록 존재와 기억이 하얀 모래로 빠르게 백지화됩니다. 블랭크, 딜리터 위원회(NULL), 금단의 별, 적월 등 진짜 외부 위협이 도사립니다.",
+          keyInfo: "생존 예외: C → 0으로 자아를 비운 일반 집행관, 또는 순수 허수(C = bi) 개체"
+        },
+        bloodmoon: {
+          chip: "적월 (외부)",
+          badge: "지붕 밖 천체 재앙 · A = -1",
+          color: "#e11d48",
+          title: "적월 (赤月 · Blood Moon)",
+          formula: "불량 위성 · [혈액 조석(Blood Tide)] 파동 방출",
+          loc: "아르케 지붕 바깥 남동측 (본체는 진입 불가)",
+          desc: "모든 것을 차갑게 지우는 블랭크와 달리, 인격 없이 생명체의 피와 마력을 끓어오르게 만드는 천체형 재앙. 본체는 지붕에 막혀 있지만 천장 균열을 통해 붉은 오염광과 중력 파동이 제5계층으로 스며듭니다.",
+          keyInfo: "지상 영향: 조석 압력 붕괴 시 [구울]화 / 파동 동조 시 초재생·혈마법의 [뱀파이어] 변이"
+        },
+        layer1: {
+          chip: "제1계층",
+          badge: "내부 차원 구체 · 설원/용맥",
+          color: "#38bdf8",
+          title: "제1계층 : 백설의 용맥 대륙",
+          formula: "로컬 에너지: 마나 / 고대 마공학",
+          loc: "내부 차원 성역 북서측",
+          desc: "끝없는 설원과 순백의 용맥, 고대 용족의 마공학 유적이 잠든 태초의 대륙. 밤하늘 너머에서 대지를 측량하는 푸른 눈빛이 ‘창백한 측량자’로 두려움을 삽니다.",
+          keyInfo: "주요 출신: 이아(백룡) · 수확 자원: 미스릴, 오리하르콘, 연산 잔향"
+        },
+        layer2: {
+          chip: "제2계층",
+          badge: "내부 차원 구체 · 동양 신화",
+          color: "#fb7185",
+          title: "제2계층 : 백귀야행의 동방 대륙",
+          formula: "로컬 에너지: 요력 · 주력 · 기",
+          loc: "내부 차원 성역 북동측",
+          desc: "요괴와 신수, 퇴마사와 몰락 선비 가문이 뒤엉킨 동방 환상계. 업보와 보은, 원념이 실체화되어 굽이치는 대륙입니다.",
+          keyInfo: "주요 출신: 무연 · 미루 · 아치 · 은조 · 현오 · 이한"
+        },
+        layer3: {
+          chip: "제3계층",
+          badge: "상층 차원 구체 · 천익/심연",
+          color: "#facc15",
+          title: "제3계층 : 율법과 심연의 신화계",
+          formula: "고밀도 아페이론 · 신성력 / 카르마 / 계약",
+          loc: "내부 차원 성역 서측",
+          desc: "엄격한 율법의 천익종 성전과 등가교환을 다루는 마각종의 심연이 대립하는 고밀도 신화 계층.",
+          keyInfo: "주요 출신: 엘기네 · 엘레시스 · 엘시아 · 메아(심연 측)"
+        },
+        layer4: {
+          chip: "제4계층",
+          badge: "중층 차원 구체 · 정령/심해",
+          color: "#34d399",
+          title: "제4계층 : 세계수와 망각의 심해",
+          formula: "로컬 에너지: 정령력 · 서사 염원",
+          loc: "내부 차원 성역 중앙",
+          desc: "하늘을 찌르는 세계수 도서관과 모든 기억이 가라앉는 태고의 심해가 공존하는 하이 판타지 계층.",
+          keyInfo: "주요 출신: 벨라(레테아) · 아르네(위그드라실)"
+        },
+        layer5: {
+          chip: "제5계층",
+          badge: "⚠️ 천장 균열 직하 · 고딕 다크",
+          color: "#f43f5e",
+          title: "제5계층 : 적월과 천문탑의 대륙",
+          formula: "로컬 에너지: 마나 · 순수 오러 · 혈액 조석",
+          loc: "내부 차원 성역 남동측 (천장 균열 바로 아래)",
+          desc: "지붕 균열 너머 적월의 혈액 조석과 외신의 시선이 직접 스며드는 비극의 땅. 지붕 안쪽의 최초 변이체 [적월의 진조(천문탑 배신자 원로)]가 뱀파이어 귀족원을 세우고 균열 확장을 꾀하고 있습니다.",
+          keyInfo: "주요 인물: 카엘루스(천문탑 이단아) · 클라라(무신앙 구마사) · 적월의 진조(배신자 원로)"
+        },
+        layer6: {
+          chip: "제6계층",
+          badge: "내부 차원 구체 · 상업/착각",
+          color: "#c084fc",
+          title: "제6계층 : 사기와 번영의 대륙",
+          formula: "로컬 에너지: 일반 마나 · 집단 착각",
+          loc: "내부 차원 성역 남서측",
+          desc: "황금빛 거대 상업 도시와 길드들이 얽힌 대륙. 객관적 실력보다 평판·신용·집단 착각이 막대한 힘으로 치환됩니다.",
+          keyInfo: "주요 출신: 녹스(총학생회장 · 허영의 대현자)"
+        },
+        layer7: {
+          chip: "제7계층",
+          badge: "내부 차원 구체 · 현실 지구",
+          color: "#60a5fa",
+          title: "제7계층 : 푸른 행성 (현실 지구)",
+          formula: "로컬 에너지 τ = 0 · 80억 인류 상식 방화벽",
+          loc: "내부 차원 성역 남측 심부",
+          desc: "마나·이능이 0에 수렴하는 대신 80억 인류의 단단한 집단 상식이 초강력 노이즈 캔슬링으로 깔린 현실 차원. 0층 터미너스의 편의점·컵라면·카세트테이프 등 현대 문명의 원류입니다.",
+          keyInfo: "특이사항: 초월자 파견 시 F급으로 강제 압축 / 지구 출신 필멸자(유저) 연동 계층"
+        },
+        layerInf: {
+          chip: "∞계층",
+          badge: "미관측 무한 계층군",
+          color: "#94a3b8",
+          title: "제8계층 ~ 무한대 계층 (미관측·표류 차원)",
+          formula: "각종 고유 법칙 · 멸망 및 표류 잔해 포함",
+          loc: "내부 차원 성역 전역에 다수 부유",
+          desc: "아카데미 기록망에 등재되지 않은 수많은 독립 차원 구체들과, 전쟁·재앙으로 물리적 멸망을 겪고 방치된 표류 차원들. 이곳에서 떠밀려온 폐무구들이 이한의 차원경으로 흘러듭니다.",
+          keyInfo: "확장 슬롯: 유저 자캐(OC)의 오리지널 출신 차원으로 자유롭게 활용 가능"
+        }
+      };
+
+      const sectionEl = document.getElementById("ark-map");
+      const detailEl = document.getElementById("arkMap_detail");
+      const chipsEl = document.getElementById("arkMap_chips");
+      const alertBtn = document.getElementById("arkMap_alertBtn");
+      const alertDot = document.getElementById("arkMap_alertDot");
+      const nodes = sectionEl.querySelectorAll(".ark-node");
+      let currentId = "terminus";
+      let alertMode = false;
+
+      function renderDetail(id) {
+        const d = ARK_DATA[id] || ARK_DATA.terminus;
+        currentId = id;
+        nodes.forEach((n) => n.classList.toggle("is-selected", n.dataset.arkId === id));
+        chipsEl.querySelectorAll("button").forEach((b) => {
+          const active = b.dataset.arkChip === id;
+          b.className = active
+            ? "rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition"
+            : "rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-white/10";
+        });
+
+        detailEl.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-md px-2.5 py-1 font-mono-code text-[11px] font-bold"
+                style="background:${d.color}22; color:${d.color}; border:1px solid ${d.color}55;">
+                ${d.badge}
+              </span>
+            </div>
+            <h3 class="mt-3 font-serif-kr text-xl font-black text-white sm:text-2xl">${d.title}</h3>
+            <div class="mt-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono-code text-[11px] text-cyan-300">
+              ⚡ ${d.formula}
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">${d.desc}</p>
+            <div class="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-xs">
+              <div><span class="font-bold text-slate-400">위치:</span> <span class="text-slate-200">${d.loc}</span></div>
+              <div><span class="font-bold text-amber-300">핵심 메모:</span> <span class="text-slate-200">${d.keyInfo}</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      chipsEl.innerHTML = Object.entries(ARK_DATA)
+        .map(([key, item]) => `<button type="button" data-ark-chip="${key}">${item.chip}</button>`)
+        .join("");
+
+      chipsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-ark-chip]");
+        if (btn) renderDetail(btn.dataset.arkChip);
+      });
+
+      nodes.forEach((node) => {
+        node.addEventListener("click", (e) => {
+          e.stopPropagation();
+          renderDetail(node.dataset.arkId);
+        });
+      });
+
+      alertBtn.addEventListener("click", () => {
+        alertMode = !alertMode;
+        sectionEl.classList.toggle("alert-active", alertMode);
+        alertBtn.classList.toggle("bg-rose-500/35", alertMode);
+        alertDot.classList.toggle("animate-ping", alertMode);
+        if (alertMode) renderDetail("bloodmoon");
+      });
+
+      renderDetail(currentId);
+    })();
+  </script>
+</section>
     <!-- ======================================================================
          SECTION ②: 구역 & 계층 갤러리 13종 (#zones)
          ====================================================================== -->
@@ -1263,7 +1727,7 @@
       { id: "layer2", cat: "layer", name: "제2계층 : 백귀야행의 동방 대륙", tag: "하위 계층 · 동양 신화", outerTag: "제2계층 · 요력·주력 / 인과 수확", img: "https://i.postimg.cc/CKH3XWxD/dad50f4f-14ba-43b2-8d82-b5fc8b53fd96.webp", residents: "무연 · 미루 · 아치 · 은조 · 현오 · 이한", desc: "요괴와 신수, 선인들이 공존하며 영력이 굽이치는 신비로운 동방 대륙.", outerDesc: "백귀가 횡행하는 밤, 하늘에서 떨어지는 여우불·벼락·까치와 까마귀의 계약을 신벌이자 기적으로 숭배한다.", resource: "실물: 천년 영물·약재 / 개념: 업보·원한·보은" },
       { id: "layer3", cat: "layer", name: "제3계층 : 율법과 심연의 신화계", tag: "상층 · 천익/신화", outerTag: "제3계층 · 신성력·카르마 격전지", base: "./images/zones/layer3", color: "from-amber-900/60 to-purple-950/80", residents: "엘기네 · 엘레시스 · 엘시아 · 메아", desc: "장엄한 성전과 엄격한 율법이 지배하는 천익종들의 신화 계층.", outerDesc: "고밀도 아페이론이 흐르는 천계와 심연의 대립 무대. 침묵과 영면, 흑백의 지휘가 절대 율법으로 군림한다.", resource: "실물: 성유물·성수 / 개념: 기도·신앙·카르마" },
       { id: "layer4", cat: "layer", name: "제4계층 : 세계수와 망각의 심해", tag: "중층 · 정령/심해", outerTag: "제4계층 · 정령력 / 서사·정수", base: "./images/zones/layer4", color: "from-sky-900/60 to-emerald-950/80", residents: "벨라 · 아르네", desc: "하늘을 찌르는 세계수와 모든 기억이 가라앉는 망각의 심해가 공존하는 계층.", outerDesc: "세계수 도서관의 서약과 심해 밑바닥 〈검은 고래 신〉의 뒤척임이 대륙 전체의 조류를 바꾼다.", resource: "실물: 세계수 잔가지·근원수 / 개념: 간절한 염원" },
-      { id: "layer5", cat: "layer", name: "제5계층 : 적월과 천문탑의 대륙", tag: "하위 계층 · 승천자", outerTag: "제5계층 · ⚠️ 관측 주의보 구역", base: "./images/zones/layer5", color: "from-rose-900/60 to-indigo-950/80", residents: "카엘루스 · 클라라", desc: "붉은 달 아래 외신의 시선에 맞서 승천자들이 탄생한 처절한 대륙.", outerDesc: "천장의 미세한 균열 너머를 엿본 천문탑 원로들이 미쳐버린 비극의 땅. 감색 코트 사냥꾼과 무신앙 수녀의 탄생지.", resource: "실물: 성진석(별의 재) / ⚠️ 시선 접촉 엄금" },
+      { id: "layer5", cat: "layer", name: "제5계층 : 적월과 천문탑의 대륙", tag: "하위 계층 · 승천자", outerTag: "제5계층 · ⚠️ 관측 주의보 구역", base: "./images/zones/layer5", color: "from-rose-900/60 to-indigo-950/80", residents: "카엘루스 · 클라라 · 적월의 진조(배신자 원로)", desc: "천장 균열 너머 적월의 혈액 조석이 스며드는 고딕 다크 판타지 대륙.", outerDesc: "균열 너머 적월을 수용한 천문탑 배신자 원로(진조)가 뱀파이어 귀족원을 세운 비극의 땅. 감색 코트 사냥꾼과 무신앙 수녀의 탄생지.", resource: "실물: 성진석(별의 재) / ⚠️ 시선 접촉 엄금" },
       { id: "layer6", cat: "layer", name: "제6계층 : 사기와 번영의 대륙", tag: "하위 계층 · 상업/착각", outerTag: "제6계층 · 마나 / 집단 착각 광산", base: "./images/zones/layer6", color: "from-purple-900/60 to-slate-900/80", residents: "녹스", desc: "화려한 황금빛 도시와 교묘한 허영·신용이 모든 힘을 결정짓는 대륙.", outerDesc: "거대 길드와 왕국이 〈허영의 대현자〉의 신탁 한 줄에 열광하며 막대한 신용과 착각 에너지를 바치는 대륙.", resource: "실물: 황금·교역품 / 개념: 평판·집단 착각" }
     ];
 
