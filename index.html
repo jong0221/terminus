@@ -324,61 +324,79 @@
       <!-- Typewriter-style Tragic Quote (Unspoiled) -->
       <blockquote id="intro-quote" class="font-serif-kr mb-8 min-h-[76px] max-w-xl text-base leading-relaxed text-slate-200/95 sm:text-lg md:text-xl"></blockquote>
 
-      <!-- Interactive Cassette Deck -->
-      <div class="w-full max-w-md rounded-2xl border border-amber-500/30 bg-[#0e1320]/95 p-5 shadow-[0_0_55px_rgba(245,158,11,0.12)]">
-        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-amber-300/80">
-          <span>SIDE A // NOISE CANCELING</span>
-          <span>60 MIN · TYPE II</span>
-        </div>
+       <!-- SIDE A / SIDE B 탭 전환 바 -->
+  <div class="mb-3 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 p-1 font-mono-code text-[11px] font-bold">
+    <button id="tab-tape-0" type="button" class="rounded-full bg-amber-500 px-3.5 py-1 text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)] transition-all">
+      SIDE A · 본편
+    </button>
+    <button id="tab-tape-1" type="button" class="rounded-full px-3.5 py-1 text-slate-400 transition-all hover:text-sky-300">
+      SIDE B · 설원 외전
+    </button>
+  </div>
 
-        <div class="relative mx-auto mb-4 rounded-xl border border-slate-700/80 bg-[#171e2e] p-4">
-          <div class="mb-3 rounded bg-amber-500/15 px-3 py-1.5 text-center font-mono-code text-xs font-semibold tracking-wide text-amber-300">
-            제0식 : 일상의 기록 [PLAY]
-          </div>
+  <!-- Interactive Cassette Deck (스와이프 & 뒤집기 지원) -->
+  <div id="cassette-deck" class="w-full max-w-md cursor-grab select-none rounded-2xl border border-amber-500/30 bg-[#0e1320]/95 p-5 shadow-[0_0_55px_rgba(245,158,11,0.12)] transition-all duration-300 active:cursor-grabbing" style="touch-action: pan-y;">
+    <div id="tape-meta-row" class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-amber-300/80">
+      <span id="tape-side-label">SIDE A // NOISE CANCELING</span>
+      <span id="tape-spec-label">60 MIN · TYPE II</span>
+    </div>
 
-          <div class="flex items-center justify-center gap-6 rounded-lg border border-slate-700 bg-[#0a0d16] px-4 py-3">
-            <!-- Left Reel -->
-            <svg class="h-12 w-12 text-amber-400/90" viewBox="0 0 64 64" fill="none">
-              <g id="reel-left" class="reel-idle">
-                <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.5"/>
-                <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.5"/>
-                <circle cx="32" cy="32" r="5" fill="currentColor"/>
-                <line x1="32" y1="18" x2="32" y2="27" stroke="currentColor" stroke-width="2.5"/>
-                <line x1="20" y1="39" x2="27" y2="35" stroke="currentColor" stroke-width="2.5"/>
-                <line x1="44" y1="39" x2="37" y2="35" stroke="currentColor" stroke-width="2.5"/>
-              </g>
-            </svg>
-
-            <div class="flex flex-col items-center gap-1">
-              <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-800">
-                <div id="tape-progress" class="h-full w-1/3 rounded-full bg-gradient-to-r from-amber-500 to-cyan-400 transition-all duration-700"></div>
-              </div>
-              <span id="tape-status" class="font-mono-code text-[10px] text-slate-400">STANDBY</span>
-            </div>
-
-            <!-- Right Reel -->
-            <svg class="h-12 w-12 text-cyan-400/90" viewBox="0 0 64 64" fill="none">
-              <g id="reel-right" class="reel-idle">
-                <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.5"/>
-                <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.5"/>
-                <circle cx="32" cy="32" r="5" fill="currentColor"/>
-                <line x1="32" y1="18" x2="32" y2="27" stroke="currentColor" stroke-width="2.5"/>
-                <line x1="20" y1="39" x2="27" y2="35" stroke="currentColor" stroke-width="2.5"/>
-                <line x1="44" y1="39" x2="37" y2="35" stroke="currentColor" stroke-width="2.5"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <button id="btn-play-tape" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] transition hover:brightness-110 active:scale-[0.98]">
-          <span class="text-base">▶</span>
-          <span>PLAY · 아르케의 지붕 통과하기</span>
-        </button>
+    <div class="relative mx-auto mb-4 rounded-xl border border-slate-700/80 bg-[#171e2e] p-4">
+      <div id="tape-title-strip" class="mb-3 rounded bg-amber-500/15 px-3 py-1.5 text-center font-mono-code text-xs font-semibold tracking-wide text-amber-300 transition-colors">
+        제0식 : 일상의 기록 [PLAY]
       </div>
 
-      <p id="boot-message" class="mt-5 h-5 font-mono-code text-xs tracking-wider text-amber-200 opacity-0 transition-opacity duration-300">
-        아르케의 지붕 통과 · NOISE CANCELING ENGAGED...
-      </p>
+      <div class="flex items-center justify-center gap-6 rounded-lg border border-slate-700 bg-[#0a0d16] px-4 py-3">
+        <!-- Left Reel -->
+        <svg id="reel-left-svg" class="h-12 w-12 text-amber-400/90 transition-colors" viewBox="0 0 64 64" fill="none">
+          <g id="reel-left" class="reel-idle">
+            <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.5"/>
+            <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="5" fill="currentColor"/>
+            <line x1="32" y1="18" x2="32" y2="27" stroke="currentColor" stroke-width="2.5"/>
+            <line x1="20" y1="39" x2="27" y2="35" stroke="currentColor" stroke-width="2.5"/>
+            <line x1="44" y1="39" x2="37" y2="35" stroke="currentColor" stroke-width="2.5"/>
+          </g>
+        </svg>
+
+        <div class="flex flex-col items-center gap-1">
+          <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-800">
+            <div id="tape-progress" class="h-full w-1/3 rounded-full bg-gradient-to-r from-amber-500 to-cyan-400 transition-all duration-700"></div>
+          </div>
+          <span id="tape-status" class="font-mono-code text-[10px] text-slate-400">STANDBY</span>
+        </div>
+
+        <!-- Right Reel -->
+        <svg id="reel-right-svg" class="h-12 w-12 text-cyan-400/90 transition-colors" viewBox="0 0 64 64" fill="none">
+          <g id="reel-right" class="reel-idle">
+            <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.5"/>
+            <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="5" fill="currentColor"/>
+            <line x1="32" y1="18" x2="32" y2="27" stroke="currentColor" stroke-width="2.5"/>
+            <line x1="20" y1="39" x2="27" y2="35" stroke="currentColor" stroke-width="2.5"/>
+            <line x1="44" y1="39" x2="37" y2="35" stroke="currentColor" stroke-width="2.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 하단 뒤집기 / 스와이프 힌트 -->
+      <div class="mt-2.5 flex items-center justify-between font-mono-code text-[10px] text-slate-500">
+        <span>◀ SWIPE ▶</span>
+        <button id="btn-flip-tape" type="button" class="rounded px-1.5 py-0.5 text-slate-400 transition hover:bg-white/5 hover:text-white">
+          ↻ 테이프 뒤집기
+        </button>
+      </div>
+    </div>
+
+    <button id="btn-play-tape" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] transition hover:brightness-110 active:scale-[0.98]">
+      <span class="text-base">▶</span>
+      <span id="btn-play-text">PLAY · 아르케의 지붕 통과하기</span>
+    </button>
+  </div>
+
+  <p id="boot-message" class="mt-5 h-5 font-mono-code text-xs tracking-wider text-amber-200 opacity-0 transition-opacity duration-300">
+    아르케의 지붕 통과 · NOISE CANCELING ENGAGED...
+  </p>
     </div>
   </div>
 
@@ -1938,129 +1956,317 @@
     let simA = 1.0;
     let introTimer = null;
 
-    const introQuoteText = "“지붕 위에 남은 신들은 살아남기 위해\n오늘도 너희의 밤하늘 너머에서 시선을 내리꽂을 뿐이다.”";
+    const TAPES = [
+  {
+    id: 'sideA',
+    sideLabel: 'SIDE A // NOISE CANCELING',
+    specLabel: '60 MIN · TYPE II',
+    titleStrip: '제0식 : 일상의 기록 [PLAY]',
+    quote: '“지붕 위에 남은 신들은 살아남기 위해\n오늘도 너희의 밤하늘 너머에서 시선을 내리꽂을 뿐이다.”',
+    playText: 'PLAY · 아르케의 지붕 통과하기',
+    bootMsg: '아르케의 지붕 통과 · NOISE CANCELING ENGAGED...',
+    theme: 'amber',
+    targetUrl: null,
+  },
+  {
+    id: 'sideB',
+    sideLabel: 'SIDE B // LAYER 01 PREQUEL',
+    specLabel: 'TAPE #00 · FROST',
+    titleStrip: '설원의 0번 테이프 [PROLOGUE]',
+    quote: '“그날 밤, 설산의 가장 높은 둥지가 비었다.\n그래도 매일 밤, 차가운 설원 너머에서 따뜻한 노이즈가 들렸다.”',
+    playText: 'PLAY · 제1계층 프롤로그 재생',
+    bootMsg: '제1계층 백설의 용맥 동기화 · TAPE #00 LOADING...',
+    theme: 'sky',
+    targetUrl: './layer1.html',
+  },
+];
 
-    function runIntroTypewriter() {
-      if (introTimer) clearInterval(introTimer);
-      const el = document.getElementById('intro-quote');
-      el.innerHTML = '';
-      let i = 0;
-      introTimer = setInterval(() => {
-        if (i >= introQuoteText.length) {
-          clearInterval(introTimer);
-          introTimer = null;
-          return;
-        }
-        const ch = introQuoteText[i++];
-        el.innerHTML += ch === '\n' ? '<br />' : ch;
-      }, 30);
+let currentTapeIdx = 0;
+let isFlipping = false;
+let isBooting = false;
+
+function runIntroTypewriter(text) {
+  if (introTimer) clearInterval(introTimer);
+  const el = document.getElementById('intro-quote');
+  const src = text || TAPES[currentTapeIdx].quote;
+  el.innerHTML = '';
+  let i = 0;
+  introTimer = setInterval(() => {
+    if (i >= src.length) {
+      clearInterval(introTimer);
+      introTimer = null;
+      return;
     }
+    const ch = src[i++];
+    el.innerHTML += ch === '\n' ? '<br />' : ch;
+  }, 24);
+}
 
-    function playTapeSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
+function playTapeSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
 
-        const clickOsc = ctx.createOscillator();
-        const clickGain = ctx.createGain();
-        clickOsc.type = 'triangle';
-        clickOsc.frequency.setValueAtTime(190, now);
-        clickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
-        clickGain.gain.setValueAtTime(0.22, now);
-        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        clickOsc.connect(clickGain);
-        clickGain.connect(ctx.destination);
-        clickOsc.start(now);
-        clickOsc.stop(now + 0.08);
+    const clickOsc = ctx.createOscillator();
+    const clickGain = ctx.createGain();
+    clickOsc.type = 'triangle';
+    clickOsc.frequency.setValueAtTime(190, now);
+    clickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
+    clickGain.gain.setValueAtTime(0.22, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    clickOsc.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    clickOsc.start(now);
+    clickOsc.stop(now + 0.08);
 
-        [261.63, 329.63, 392.00, 493.88].forEach((f, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + 0.09 + idx * 0.03);
-          gain.gain.setValueAtTime(0.001, now + 0.09);
-          gain.gain.linearRampToValueAtTime(0.045, now + 0.25);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + 0.08);
-          osc.stop(now + 1.45);
-        });
-      } catch (e) {}
-    }
+    [261.63, 329.63, 392.00, 493.88].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + 0.09 + idx * 0.03);
+      gain.gain.setValueAtTime(0.001, now + 0.09);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + 0.08);
+      osc.stop(now + 1.45);
+    });
+  } catch (e) {}
+}
 
-    function playFormulaSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = i === 0 ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.035);
-          gain.gain.setValueAtTime(0.001, now + i * 0.035);
-          gain.gain.linearRampToValueAtTime(0.045, now + i * 0.035 + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.035);
-          osc.stop(now + 1.4);
-        });
-      } catch (e) {}
-    }
+function playFormulaSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.035);
+      gain.gain.setValueAtTime(0.001, now + i * 0.035);
+      gain.gain.linearRampToValueAtTime(0.045, now + i * 0.035 + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.035);
+      osc.stop(now + 1.4);
+    });
+  } catch (e) {}
+}
 
-    const introOverlay = document.getElementById('intro-overlay');
-    const horizonFlash = document.getElementById('horizon-flash');
+function playFlipSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(85, now + 0.045);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  } catch (e) {}
+}
 
-    function closeIntro(withAnim) {
-      if (!withAnim) {
-        introOverlay.style.opacity = '0';
-        setTimeout(() => introOverlay.classList.add('hidden'), 450);
-        return;
+function applyTapeUI(idx) {
+  const t = TAPES[idx];
+  const isSky = t.theme === 'sky';
+
+  const deck = document.getElementById('cassette-deck');
+  const metaRow = document.getElementById('tape-meta-row');
+  const titleStrip = document.getElementById('tape-title-strip');
+  const reelLeftSvg = document.getElementById('reel-left-svg');
+  const reelRightSvg = document.getElementById('reel-right-svg');
+  const progress = document.getElementById('tape-progress');
+  const playBtn = document.getElementById('btn-play-tape');
+  const bootMsg = document.getElementById('boot-message');
+  const tab0 = document.getElementById('tab-tape-0');
+  const tab1 = document.getElementById('tab-tape-1');
+
+  document.getElementById('tape-side-label').textContent = t.sideLabel;
+  document.getElementById('tape-spec-label').textContent = t.specLabel;
+  titleStrip.textContent = t.titleStrip;
+  document.getElementById('btn-play-text').textContent = t.playText;
+  bootMsg.textContent = t.bootMsg;
+
+  if (!isSky) {
+    deck.className = 'w-full max-w-md cursor-grab select-none rounded-2xl border border-amber-500/30 bg-[#0e1320]/95 p-5 shadow-[0_0_55px_rgba(245,158,11,0.12)] transition-all duration-300 active:cursor-grabbing';
+    metaRow.className = 'mb-3 flex items-center justify-between font-mono-code text-[11px] text-amber-300/80';
+    titleStrip.className = 'mb-3 rounded bg-amber-500/15 px-3 py-1.5 text-center font-mono-code text-xs font-semibold tracking-wide text-amber-300 transition-colors';
+    reelLeftSvg.className = 'h-12 w-12 text-amber-400/90 transition-colors';
+    reelRightSvg.className = 'h-12 w-12 text-cyan-400/90 transition-colors';
+    progress.className = 'h-full w-1/3 rounded-full bg-gradient-to-r from-amber-500 to-cyan-400 transition-all duration-700';
+    playBtn.className = 'flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] transition hover:brightness-110 active:scale-[0.98]';
+    bootMsg.className = 'mt-5 h-5 font-mono-code text-xs tracking-wider text-amber-200 opacity-0 transition-opacity duration-300';
+    tab0.className = 'rounded-full bg-amber-500 px-3.5 py-1 text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)] transition-all';
+    tab1.className = 'rounded-full px-3.5 py-1 text-slate-400 transition-all hover:text-sky-300';
+  } else {
+    deck.className = 'w-full max-w-md cursor-grab select-none rounded-2xl border border-sky-400/35 bg-[#0a1324]/95 p-5 shadow-[0_0_55px_rgba(56,189,248,0.18)] transition-all duration-300 active:cursor-grabbing';
+    metaRow.className = 'mb-3 flex items-center justify-between font-mono-code text-[11px] text-sky-300/85';
+    titleStrip.className = 'mb-3 rounded bg-sky-400/15 px-3 py-1.5 text-center font-mono-code text-xs font-semibold tracking-wide text-sky-200 transition-colors';
+    reelLeftSvg.className = 'h-12 w-12 text-sky-300/90 transition-colors';
+    reelRightSvg.className = 'h-12 w-12 text-indigo-300/90 transition-colors';
+    progress.className = 'h-full w-1/3 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-700';
+    playBtn.className = 'flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(56,189,248,0.45)] transition hover:brightness-110 active:scale-[0.98]';
+    bootMsg.className = 'mt-5 h-5 font-mono-code text-xs tracking-wider text-sky-200 opacity-0 transition-opacity duration-300';
+    tab1.className = 'rounded-full bg-sky-400 px-3.5 py-1 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.45)] transition-all';
+    tab0.className = 'rounded-full px-3.5 py-1 text-slate-400 transition-all hover:text-amber-300';
+  }
+}
+
+function switchTape(targetIdx, direction = 1) {
+  if (isFlipping || isBooting || targetIdx === currentTapeIdx) return;
+  isFlipping = true;
+  playFlipSound();
+
+  const deck = document.getElementById('cassette-deck');
+  deck.style.transition = 'transform 0.18s ease-in, opacity 0.16s ease-in';
+  deck.style.transform = `perspective(900px) rotateY(${direction * 85}deg) scale(0.96)`;
+  deck.style.opacity = '0.35';
+
+  setTimeout(() => {
+    currentTapeIdx = (targetIdx + TAPES.length) % TAPES.length;
+    applyTapeUI(currentTapeIdx);
+    runIntroTypewriter(TAPES[currentTapeIdx].quote);
+
+    deck.style.transition = 'none';
+    deck.style.transform = `perspective(900px) rotateY(${-direction * 85}deg) scale(0.96)`;
+    void deck.offsetWidth;
+
+    deck.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease-out';
+    deck.style.transform = 'perspective(900px) rotateY(0deg) scale(1)';
+    deck.style.opacity = '1';
+
+    setTimeout(() => {
+      isFlipping = false;
+    }, 250);
+  }, 170);
+}
+
+document.getElementById('tab-tape-0').addEventListener('click', () => switchTape(0, -1));
+document.getElementById('tab-tape-1').addEventListener('click', () => switchTape(1, 1));
+document.getElementById('btn-flip-tape').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const next = (currentTapeIdx + 1) % TAPES.length;
+  switchTape(next, next > currentTapeIdx ? 1 : -1);
+});
+
+(() => {
+  const deck = document.getElementById('cassette-deck');
+  let startX = null;
+  let startY = null;
+
+  deck.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+
+  deck.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    startX = null;
+    startY = null;
+
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        switchTape((currentTapeIdx + 1) % TAPES.length, 1);
+      } else {
+        switchTape((currentTapeIdx - 1 + TAPES.length) % TAPES.length, -1);
       }
-      playTapeSound();
-      document.getElementById('reel-left').classList.replace('reel-idle', 'reel-playing');
-      document.getElementById('reel-right').classList.replace('reel-idle', 'reel-playing');
-      document.getElementById('tape-progress').style.width = '100%';
-      document.getElementById('tape-status').textContent = 'PLAYING...';
-      document.getElementById('boot-message').style.opacity = '1';
-
-      setTimeout(() => {
-        horizonFlash.classList.remove('hidden');
-        horizonFlash.classList.add('horizon-flash-active');
-      }, 300);
-
-      setTimeout(() => {
-        setPerspectiveMode('daily');
-        introOverlay.style.opacity = '0';
-      }, 850);
-
-      setTimeout(() => {
-        introOverlay.classList.add('hidden');
-        horizonFlash.classList.add('hidden');
-        horizonFlash.classList.remove('horizon-flash-active');
-      }, 1500);
     }
+  });
 
-    function openIntroOverlay() {
-      document.getElementById('reel-left').classList.replace('reel-playing', 'reel-idle');
-      document.getElementById('reel-right').classList.replace('reel-playing', 'reel-idle');
-      document.getElementById('tape-progress').style.width = '33%';
-      document.getElementById('tape-status').textContent = 'STANDBY';
-      document.getElementById('boot-message').style.opacity = '0';
-      introOverlay.classList.remove('hidden');
-      requestAnimationFrame(() => { introOverlay.style.opacity = '1'; });
-      runIntroTypewriter();
-    }
+  deck.addEventListener('pointercancel', () => {
+    startX = null;
+    startY = null;
+  });
+})();
 
-    document.getElementById('btn-play-tape').addEventListener('click', () => closeIntro(true));
-    document.getElementById('btn-skip-intro').addEventListener('click', () => closeIntro(false));
-    document.getElementById('btn-replay-header').addEventListener('click', openIntroOverlay);
-    document.getElementById('btn-replay-hero').addEventListener('click', openIntroOverlay);
+const introOverlay = document.getElementById('intro-overlay');
+const horizonFlash = document.getElementById('horizon-flash');
+
+function closeIntro(withAnim) {
+  if (isBooting) return;
+  const activeTape = TAPES[currentTapeIdx];
+
+  if (!withAnim) {
+    introOverlay.style.opacity = '0';
+    setTimeout(() => introOverlay.classList.add('hidden'), 450);
+    return;
+  }
+
+  isBooting = true;
+  playTapeSound();
+  document.getElementById('reel-left').classList.replace('reel-idle', 'reel-playing');
+  document.getElementById('reel-right').classList.replace('reel-idle', 'reel-playing');
+  document.getElementById('tape-progress').style.width = '100%';
+  document.getElementById('tape-status').textContent = 'PLAYING...';
+  document.getElementById('boot-message').style.opacity = '1';
+
+  if (activeTape.theme === 'sky') {
+    horizonFlash.className = 'pointer-events-none fixed inset-x-0 top-1/2 z-50 h-1.5 -translate-y-1/2 bg-gradient-to-r from-sky-300 via-white to-cyan-200 shadow-[0_0_60px_25px_rgba(125,211,252,0.95)]';
+  } else {
+    horizonFlash.className = 'pointer-events-none fixed inset-x-0 top-1/2 z-50 h-1.5 -translate-y-1/2 bg-gradient-to-r from-amber-200 via-white to-amber-200 shadow-[0_0_60px_25px_rgba(255,244,214,0.95)]';
+  }
+
+  setTimeout(() => {
+    horizonFlash.classList.remove('hidden');
+    horizonFlash.classList.add('horizon-flash-active');
+  }, 300);
+
+  if (activeTape.targetUrl) {
+    setTimeout(() => {
+      window.location.href = activeTape.targetUrl;
+    }, 900);
+    return;
+  }
+
+  setTimeout(() => {
+    setPerspectiveMode('daily');
+    introOverlay.style.opacity = '0';
+  }, 850);
+
+  setTimeout(() => {
+    introOverlay.classList.add('hidden');
+    horizonFlash.classList.add('hidden');
+    horizonFlash.classList.remove('horizon-flash-active');
+    isBooting = false;
+  }, 1500);
+}
+
+function openIntroOverlay() {
+  isBooting = false;
+  document.getElementById('reel-left').classList.replace('reel-playing', 'reel-idle');
+  document.getElementById('reel-right').classList.replace('reel-playing', 'reel-idle');
+  document.getElementById('tape-progress').style.width = '33%';
+  document.getElementById('tape-status').textContent = 'STANDBY';
+  document.getElementById('boot-message').style.opacity = '0';
+  applyTapeUI(currentTapeIdx);
+  introOverlay.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    introOverlay.style.opacity = '1';
+  });
+  runIntroTypewriter(TAPES[currentTapeIdx].quote);
+}
+
+document.getElementById('btn-play-tape').addEventListener('click', () => closeIntro(true));
+document.getElementById('btn-skip-intro').addEventListener('click', () => closeIntro(false));
+document.getElementById('btn-replay-header').addEventListener('click', openIntroOverlay);
+document.getElementById('btn-replay-hero').addEventListener('click', openIntroOverlay);
+
 
     /* ------------------------------------------------------------------------
        8. DUAL PERSPECTIVE MODE SWITCHING
