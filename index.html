@@ -2894,6 +2894,15 @@ document.getElementById('btn-replay-hero').addEventListener('click', openIntroOv
     renderCharacters();
     renderWeaponOwnerBar();
     renderWeapons();
+    /* 외전 링크(?side=b)로 진입 시 자동으로 SIDE B로 테이프 뒤집기 */
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('side') === 'b' || window.location.hash.toLowerCase() === '#sideb') {
+      setTimeout(() => {
+        if (!introOverlay.classList.contains('hidden')) {
+          switchTape(1, 1);
+        }
+      }, 550);
+    }
   </script>
 </body>
 </html>
