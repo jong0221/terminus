@@ -2216,11 +2216,11 @@ function closeIntro(withAnim) {
   document.getElementById('tape-status').textContent = 'PLAYING...';
   document.getElementById('boot-message').style.opacity = '1';
 
-  if (activeTape.theme === 'sky') {
-    horizonFlash.className = 'pointer-events-none fixed inset-x-0 top-1/2 z-50 h-1.5 -translate-y-1/2 bg-gradient-to-r from-sky-300 via-white to-cyan-200 shadow-[0_0_60px_25px_rgba(125,211,252,0.95)]';
-  } else {
-    horizonFlash.className = 'pointer-events-none fixed inset-x-0 top-1/2 z-50 h-1.5 -translate-y-1/2 bg-gradient-to-r from-amber-200 via-white to-amber-200 shadow-[0_0_60px_25px_rgba(255,244,214,0.95)]';
-  }
+ if (activeTape.theme === 'sky') {
+  horizonFlash.className = 'pointer-events-none fixed inset-x-0 top-1/2 z-50 hidden h-1.5 -translate-y-1/2 bg-gradient-to-r from-sky-300 via-white to-cyan-200 shadow-[0_0_60px_25px_rgba(125,211,252,0.95)]';
+} else {
+  horizonFlash.className = 'pointer-events-none fixed inset-x-0 top-1/2 z-50 hidden h-1.5 -translate-y-1/2 bg-gradient-to-r from-amber-200 via-white to-amber-200 shadow-[0_0_60px_25px_rgba(255,244,214,0.95)]';
+}
 
   setTimeout(() => {
     horizonFlash.classList.remove('hidden');
@@ -2266,6 +2266,17 @@ document.getElementById('btn-play-tape').addEventListener('click', () => closeIn
 document.getElementById('btn-skip-intro').addEventListener('click', () => closeIntro(false));
 document.getElementById('btn-replay-header').addEventListener('click', openIntroOverlay);
 document.getElementById('btn-replay-hero').addEventListener('click', openIntroOverlay);
+
+
+    window.addEventListener('pageshow', (e) => {
+  if (e.persisted && isBooting) {
+    horizonFlash.classList.add('hidden');
+    horizonFlash.classList.remove('horizon-flash-active');
+    openIntroOverlay();
+  }
+});
+
+ 
 
 
     /* ------------------------------------------------------------------------
