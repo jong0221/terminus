@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jong0221.github.io/terminus/sitemap.xml
