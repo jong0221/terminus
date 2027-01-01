@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --bg-top: #070d19;
+      --bg-mid: #0b1526;
+      --bg-bot: #060a12;
+      --accent: #38bdf8;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      transition: background 0.8s ease;
+    }
+
+    body.mode-outer {
+      --bg-top: #02040a;
+      --bg-mid: #050a18;
+      --bg-bot: #020308;
+      --accent: #7dd3fc;
+    }
+
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 눈발 캔버스 */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 스크롤 페이드인 컷 */
+    .story-cut {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-cut.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 2컷 시선 교차 크로스페이드 + 미세 글리치 펄스 */
+    .cut2-obs-layer {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    body.mode-outer .cut2-obs-layer {
+      opacity: 1;
+    }
+
+    @keyframes glitchPulse {
+      0% { filter: contrast(1) brightness(1); transform: translateX(0); }
+      20% { filter: contrast(1.25) brightness(1.15) hue-rotate(8deg); transform: translateX(-2px); }
+      45% { filter: contrast(1.1) brightness(0.95); transform: translateX(2px); }
+      70% { filter: contrast(1.15) brightness(1.08); transform: translateX(-1px); }
+      100% { filter: contrast(1) brightness(1); transform: translateX(0); }
+    }
+
+    .glitch-flash {
+      animation: glitchPulse 0.45s ease-out;
+    }
+
+    /* 오로라 배경 글로우 */
+    .aurora-glow {
+      background:
+        radial-gradient(ellipse 65% 40% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 75% 15%, rgba(52, 211, 153, 0.10), transparent 65%);
+      transition: opacity 0.8s ease;
+    }
+
+    body.mode-outer .aurora-glow {
+      background:
+        radial-gradient(ellipse 65% 40% at 50% 0%, rgba(125, 211, 252, 0.22), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 30% 10%, rgba(167, 139, 250, 0.14), transparent 65%);
+    }
+
+    .term-card {
+      background: rgba(11, 18, 32, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
+      transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .term-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px -12px rgba(56, 189, 248, 0.22);
+    }
+
+    /* 카세트 회전 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: spinSlow 9s linear infinite;
+    }
+  </style>
+  <title>설원의 0번 테이프 — 초월 아카데미 제1계층 외전 6컷 프롤로그</title>
+<meta name="description" content="《초월 아카데미》 제1계층 프리퀄 외전 《설원의 0번 테이프》 공식 6컷 프롤로그 웹툰. 백룡 이아, 흑룡 베일, 소렌, 리비아의 설원 서사." />
+<link rel="canonical" href="https://jong0221.github.io/terminus/layer1_crack.html" />
+<meta property="og:title" content="설원의 0번 테이프 — 6컷 프롤로그" />
+<meta property="og:image" content="https://jong0221.github.io/terminus/images/eden_1s/prologue/banner.webp" />
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-400/30 selection:text-sky-100">
+  <!-- 눈발 캔버스 -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- 상단 고정 내비게이션 (본편 설정집과 동일 톤) -->
+  <header id="navbar" class="sticky top-0 z-40 border-b border-white/10 bg-[#070d19]/85 backdrop-blur-md transition-colors duration-500">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="min-w-0">
+          <div class="truncate font-serif-kr text-sm font-bold text-white sm:text-base">설원의 0번 테이프</div>
+          <div class="hidden font-mono-code text-[10px] tracking-wider text-sky-300/80 sm:block">LAYER 01 · PREQUEL PROLOGUE</div>
+        </div>
+      </div>
+
+      <!-- 우측 컨트롤: 시점 전환 스위치 + 에덴 바로가기 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center rounded-full border border-white/15 bg-black/50 p-1 text-xs font-bold">
+          <button id="mode-btn-story" type="button" class="flex items-center gap-1 rounded-full bg-sky-400 px-2.5 py-1.5 text-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.4)] transition-all">
+            <span>❄️</span>
+            <span class="hidden sm:inline">설원의 전승</span>
+            <span class="sm:hidden">전승</span>
+          </button>
+          <button id="mode-btn-outer" type="button" class="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-slate-400 transition-all hover:text-indigo-300">
+            <span>👁️</span>
+            <span class="hidden sm:inline">외신 관측</span>
+            <span class="sm:hidden">관측</span>
+          </button>
+        </div>
+
+        <a id="header-eden-btn" href="#play-section" class="hidden items-center gap-1 rounded-lg bg-gradient-to-r from-sky-400 to-cyan-300 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:brightness-110 md:inline-flex">
+          <span>플레이</span>
+          <span>↓</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="relative z-10">
+    <!-- 인트로 히어로 -->
+    <section class="aurora-glow relative flex min-h-[78vh] flex-col items-center justify-center px-5 py-20 text-center">
+      <div id="hero-badge" class="mb-6 inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/10 px-4 py-1.5 font-mono-code text-[11px] font-semibold text-sky-200 transition-all duration-500">
+        <span class="h-2 w-2 rounded-full bg-sky-300"></span>
+        <span>[제1계층 백설의 대륙 · 프롤로그 기록]</span>
+      </div>
+
+      <p class="font-mono-code text-xs tracking-[0.25em] text-slate-400 uppercase">TAPE #00 · SIDE A</p>
+      <h1 class="mt-3 font-serif-kr text-4xl font-black tracking-tight text-white drop-shadow-[0_4px_24px_rgba(56,189,248,0.28)] sm:text-6xl">
+        설원의 0번 테이프
+      </h1>
+
+      <p id="hero-subtitle" class="mt-5 max-w-xl font-serif-kr text-sm leading-relaxed text-slate-300 sm:text-base">
+        태초의 백룡이 하늘로 흩어진 뒤, 이천 번의 겨울을 건너온 작은 숨결과<br class="hidden sm:inline" />
+        낡은 테이프 너머에 닿고 싶은 소원의 시작.
+      </p>
+
+      <!-- 아날로그 테이프 재생 인디케이터 -->
+      <div class="mt-8 inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-2.5 font-mono-code text-[11px] text-slate-300 backdrop-blur-sm">
+        <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-amber-300/80 spin-slow"></span>
+        <span id="tape-status-text" class="text-amber-200/90">REC / PLAY · 00:00 — 눈보라 속 미확인 잡음 재생 중</span>
+      </div>
+
+      <a href="#cut-1" class="mt-14 flex flex-col items-center gap-2 text-xs text-slate-400 transition hover:text-sky-300">
+        <span>스크롤하여 프롤로그 감상</span>
+        <span class="animate-bounce text-base">↓</span>
+      </a>
+    </section>
+
+    <!-- 6컷 비주얼 프롤로그 -->
+    <section class="mx-auto max-w-4xl space-y-24 px-4 pb-24 sm:space-y-32 sm:px-6">
+
+      <!-- 1컷 -->
+      <article id="cut-1" class="story-cut">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-slate-500">
+          <span>SCENE 01 / 06</span>
+          <span>비어 버린 요람</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/60">
+          <img
+            src="./images/eden_1s/prologue/1.webp"
+            alt="1컷 - 무너지는 하늘을 올려다보는 태초의 백룡 아르케"
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+        <div class="mt-6 text-center">
+          <p class="font-serif-kr text-base leading-relaxed text-slate-100 sm:text-xl">
+            “그날 밤, 설산의 가장 높은 둥지가 비었다.”
+          </p>
+          <p id="cut1-sub" class="mt-2 text-xs text-slate-400 sm:text-sm">
+            무너져 내리는 하늘 아래, 태초의 백룡은 홀로 깨진 균열을 올려다보았다.
+          </p>
+        </div>
+      </article>
+
+      <!-- 2컷 (핵심: 외신 관측 전환 시 아르케가 고개를 돌려 유저를 응시) -->
+      <article id="cut-2" class="story-cut">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px]">
+          <span class="text-slate-500">SCENE 02 / 06</span>
+          <span id="cut2-label" class="text-slate-500 transition-colors">어머니의 산화</span>
+        </div>
+
+        <div id="cut2-frame" class="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/60 transition-colors duration-700">
+          <!-- 기본 2컷: 뒷모습 산화 -->
+          <img
+            src="./images/eden_1s/prologue/2.webp"
+            alt="2컷 - 빛으로 산화하며 하늘을 메우는 아르케"
+            class="block aspect-video w-full object-cover"
+          />
+          <!-- 외신 관측 2컷: 고개를 돌려 제4의 벽 너머 유저를 정면 응시 -->
+          <img
+            src="./images/eden_1s/prologue/2_obs.webp"
+            alt="2컷 외신 관측 - 고개를 돌려 화면 너머 관측자를 바라보는 아르케"
+            class="cut2-obs-layer absolute inset-0 h-full w-full object-cover"
+          />
+          <!-- 외신 관측 시 우측 상단 미세 로그 배지 -->
+          <div id="cut2-obs-badge" class="pointer-events-none absolute right-3 top-3 hidden items-center gap-1.5 rounded-md border border-sky-400/40 bg-black/75 px-2.5 py-1 font-mono-code text-[10px] font-semibold text-sky-200 backdrop-blur-sm">
+            <span class="h-1.5 w-1.5 animate-ping rounded-full bg-sky-300"></span>
+            <span>EYE CONTACT · 4TH WALL</span>
+          </div>
+        </div>
+
+        <div class="mt-6 text-center">
+          <p id="cut2-quote" class="font-serif-kr text-base leading-relaxed text-slate-100 transition-all duration-500 sm:text-xl">
+            “네가 살아갈 세상이 무너지지 않도록—<br class="sm:hidden" /> 어미는 기꺼이 하늘이 되마.”
+          </p>
+          <p id="cut2-sub" class="mt-2.5 text-xs text-slate-400 transition-all duration-500 sm:text-sm">
+            순백의 빛과 눈송이가 되어 흩어진 날개는, 그날 밤 대륙 전체를 덮는 차가운 지붕이 되었다.
+          </p>
+          <!-- 2컷 하단 직관적 전환 유도 버튼 -->
+          <button
+            id="cut2-inline-toggle"
+            type="button"
+            class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 font-mono-code text-[11px] text-slate-400 transition hover:border-sky-400/40 hover:text-sky-200"
+          >
+            <span>👁️</span>
+            <span id="cut2-inline-toggle-text">시선 너머의 기록 확인하기 (외신 관측)</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 3컷 -->
+      <article id="cut-3" class="story-cut">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-slate-500">
+          <span>SCENE 03 / 06</span>
+          <span>긴 세월의 침묵</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/60">
+          <img
+            src="./images/eden_1s/prologue/3.webp"
+            alt="3컷 - 만년설 협곡 아래 홀로 묻혀 있는 하얀 용의 알"
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+        <div class="mt-6 text-center">
+          <p class="font-serif-kr text-base leading-relaxed text-slate-100 sm:text-xl">
+            “그렇게 이천 번의 겨울이 지나고, 태초의 백룡은 전설이 되었다.”
+          </p>
+          <p class="mt-2 text-xs text-slate-400 sm:text-sm">
+            아무도 찾지 않는 얼음 협곡 깊숙한 곳, 희미한 푸른 맥박만이 긴 침묵을 견디고 있었다.
+          </p>
+        </div>
+      </article>
+
+      <!-- 4컷 -->
+      <article id="cut-4" class="story-cut">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-slate-500">
+          <span>SCENE 04 / 06</span>
+          <span>균열</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/60">
+          <img
+            src="./images/eden_1s/prologue/4.webp"
+            alt="4컷 - 깨진 용의 알 속에서 조심스레 바깥을 바라보는 어린 이아"
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+        <div class="mt-6 text-center">
+          <p class="font-serif-kr text-base italic leading-relaxed text-sky-100 sm:text-xl">
+            쩌억— 차가운 바람 속에서, 아주 작은 숨이 트였다.
+          </p>
+        </div>
+      </article>
+
+      <!-- 5컷 -->
+      <article id="cut-5" class="story-cut">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-slate-500">
+          <span>SCENE 05 / 06</span>
+          <span>홀로 남은 발자국</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/60">
+          <img
+            src="./images/eden_1s/prologue/5.webp"
+            alt="5컷 - 깨진 알을 뒤로하고 끝없는 설원을 홀로 걸어가는 어린 이아의 뒷모습"
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+        <div class="mt-6 text-center">
+          <p class="font-serif-kr text-base leading-relaxed text-slate-100 sm:text-xl">
+            “아무도 없었다. 마력도, 이름도, 돌아갈 품도 없이—<br class="hidden sm:inline" /> 그저 살아남기 위해 눈 속을 걸었다.”
+          </p>
+        </div>
+      </article>
+
+      <!-- 6컷 -->
+      <article id="cut-6" class="story-cut">
+        <div class="mb-3 flex items-center justify-between font-mono-code text-[11px] text-slate-500">
+          <span>SCENE 06 / 06</span>
+          <span>설원의 0번 테이프</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-amber-400/20 bg-slate-950 shadow-2xl shadow-black/60">
+          <img
+            src="./images/eden_1s/prologue/6.webp"
+            alt="6컷 - 공방에서 낡은 카세트테이프를 품에 안고 창밖 눈보라를 듣는 이아"
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+        <div class="mt-6 text-center">
+          <p class="font-mono-code text-xs text-amber-300/90">(치지지직—)</p>
+          <p class="mt-2 font-serif-kr text-base leading-relaxed text-slate-100 sm:text-xl">
+            “그래도 매일 밤, 이 차가운 설원 너머에서 누군가의 따뜻한 노이즈가 들렸다.<br />
+            — 단 한 번만, 그 목소리에 닿을 수 있다면.”
+          </p>
+          <div id="cut6-outer-log" class="mx-auto mt-5 hidden max-w-lg rounded-xl border border-sky-400/30 bg-sky-950/35 px-4 py-2.5 font-mono-code text-[11px] text-sky-200">
+            [아공간 최심부 노이즈 역추적 · 잔류 파동 일치율 99.8% — 다음 관측자의 개입 대기 중]
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 구분선 -->
+    <div class="mx-auto max-w-4xl px-4">
+      <div class="h-px bg-gradient-to-r from-transparent via-sky-400/30 to-transparent"></div>
+    </div>
+
+    <!-- 하단: 4인 등장인물 포스터 + 에덴 플레이 연결 -->
+    <section id="play-section" class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
+      <div class="text-center">
+        <span class="font-mono-code text-[11px] tracking-widest text-sky-300 uppercase">CHARACTERS · LAYER 01</span>
+        <h2 class="mt-2 font-serif-kr text-2xl font-black text-white sm:text-3xl">얼어붙은 설산에서 교차하는 네 용족</h2>
+        <p id="cast-hint" class="mt-2 text-xs text-slate-400 sm:text-sm">
+          각자의 간절한 소원과 신념이 부딪히는 혹한의 대륙에서, 당신의 선택이 이야기의 결말을 바꿉니다.
+        </p>
+      </div>
+
+      <div id="cast-grid" class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 최종 CTA 박스 -->
+      <div class="mt-14 rounded-3xl border border-sky-400/25 bg-gradient-to-b from-slate-900/90 to-slate-950/95 p-6 text-center shadow-2xl sm:p-10">
+        <p class="font-mono-code text-[11px] tracking-widest text-amber-300">SIDE STORY · READY TO PLAY</p>
+        <h3 class="mt-2 font-serif-kr text-2xl font-black text-white sm:text-3xl">
+          눈보라 끝의 낡은 공방으로 발을 들이시겠습니까?
+        </h3>
+        <p class="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-slate-300 sm:text-sm">
+  얼어붙은 설산의 공방에서 펼쳐지는 정통 설원·마공학 판타지.<br class="hidden sm:inline" />
+  당신의 선택이 낡은 테이프와 네 용족의 결말을 바꿉니다.
+</p>
+
+        <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a
+            id="btn-play-sidestory"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 px-7 py-3.5 text-sm font-black text-slate-950 shadow-[0_0_25px_rgba(56,189,248,0.35)] transition hover:brightness-110 sm:w-auto"
+          >
+            <span>📼 크랙에서 《설원의 0번 테이프》 플레이</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/5 py-8 text-center font-mono-code text-[11px] text-slate-500">
+    THE LAYERED ARK · LAYER 01 PREQUEL — 설원의 0번 테이프
+  </footer>
+
+  <script>
+    /* ============================================================
+       ★ 외전 공개 후 에덴챗 작품 URL을 아래에 붙여 넣으세요 ★
+       (임시로 본편 주소가 연결되어 있습니다)
+       ============================================================ */
+    const EDEN_SIDESTORY_URL = 'https://share.crack.wrtn.ai/ypy7ppo';
+
+    document.getElementById('btn-play-sidestory').href = EDEN_SIDESTORY_URL;
+
+    /* ------------------------------------------------------------
+       1. 등장인물 4인 데이터 (전승 모드 vs 외신 관측 모드)
+       ------------------------------------------------------------ */
+    const CAST = [
+      {
+        id: 'ia',
+        name: '이아',
+        role: '설원 공방의 백룡',
+        accent: '#38bdf8',
+        storyDesc: '텅 빈 마력통을 안고 태어난 이단아. 살아남기 위해 스스로 회로를 새기며 0번 테이프의 잡음을 쫓는다.',
+        outerDesc: '태초의 백룡 아르케의 친딸. 훗날 0층 방주로 승천해 아공간 무기고를 거느릴 백룡의 원점.',
+      },
+      {
+        id: 'veil',
+        name: '베일',
+        role: '설산의 방랑 흑룡',
+        accent: '#a78bfa',
+        storyDesc: '의회의 법도를 비웃으며 설원을 떠도는 방관자. 그림자 사이로 이아의 공방을 제집처럼 드나든다.',
+        outerDesc: '하늘 너머 공허의 공명을 가장 먼저 감지하는 경계의 흑룡. 훗날의 기이한 인연이 여기서 시작된다.',
+      },
+      {
+        id: 'soren',
+        name: '소렌',
+        role: '정통파 수호대장',
+        accent: '#93c5fd',
+        storyDesc: '순수한 혈통과 옛 질서만이 식어가는 용맥을 구한다 믿으며, 이단의 공방을 추적하는 빙룡 기사.',
+        outerDesc: '자신이 목숨 걸고 숭배해 온 태초의 백룡의 혈육을 향해 가장 날카로운 창을 겨누게 될 수호자.',
+      },
+      {
+        id: 'livia',
+        name: '리비아',
+        role: '온건파 용맥 서기관',
+        accent: '#67e8f9',
+        storyDesc: '동정 없이 오직 수치와 생존 효율로만 대륙을 계산하며, 이아의 공구와 테이프 압수·격리를 시도한다.',
+        outerDesc: '논리적 관측으로 자신의 전제가 깨지는 순간, 설산의 운명을 바꿀 가장 유연한 조력자가 될 기록관.',
+      },
+    ];
+
+    let currentMode = 'story'; // 'story' | 'outer'
+
+    function renderCast() {
+      const grid = document.getElementById('cast-grid');
+      grid.innerHTML = CAST.map((c) => `
+        <article class="term-card overflow-hidden rounded-2xl">
+          <div class="relative aspect-[3/4] w-full overflow-hidden bg-slate-900">
+            <img
+              src="./images/eden_1s/${c.id}/1.webp"
+              alt="${c.name}"
+              loading="lazy"
+              class="h-full w-full object-cover object-top transition duration-500 hover:scale-105"
+            />
+            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
+            <div class="absolute bottom-2.5 left-3 right-3">
+              <div class="font-mono-code text-[10px] font-semibold" style="color:${c.accent}">${c.role}</div>
+              <h3 class="font-serif-kr text-lg font-black text-white">${c.name}</h3>
+            </div>
+          </div>
+          <div class="p-3.5">
+            <p class="text-xs leading-relaxed text-slate-300/90">
+              ${currentMode === 'outer' ? c.outerDesc : c.storyDesc}
+            </p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* ------------------------------------------------------------
+       2. 모드 전환 ([설원의 전승] <-> [외신 관측])
+       ------------------------------------------------------------ */
+    function setMode(mode) {
+      currentMode = mode;
+      const isOuter = mode === 'outer';
+
+      document.body.classList.toggle('mode-outer', isOuter);
+
+      const btnStory = document.getElementById('mode-btn-story');
+      const btnOuter = document.getElementById('mode-btn-outer');
+      const navbar = document.getElementById('navbar');
+      const heroBadge = document.getElementById('hero-badge');
+      const tapeStatus = document.getElementById('tape-status-text');
+      const cut2Frame = document.getElementById('cut2-frame');
+      const cut2Label = document.getElementById('cut2-label');
+      const cut2ObsBadge = document.getElementById('cut2-obs-badge');
+      const cut2Quote = document.getElementById('cut2-quote');
+      const cut2Sub = document.getElementById('cut2-sub');
+      const cut2InlineText = document.getElementById('cut2-inline-toggle-text');
+      const cut6OuterLog = document.getElementById('cut6-outer-log');
+
+      // 2컷 전환 시 미세 글리치 연출
+      cut2Frame.classList.remove('glitch-flash');
+      void cut2Frame.offsetWidth;
+      cut2Frame.classList.add('glitch-flash');
+
+      if (!isOuter) {
+        btnStory.className = 'flex items-center gap-1 rounded-full bg-sky-400 px-2.5 py-1.5 text-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.4)] transition-all';
+        btnOuter.className = 'flex items-center gap-1 rounded-full px-2.5 py-1.5 text-slate-400 transition-all hover:text-indigo-300';
+        navbar.style.backgroundColor = 'rgba(7, 13, 25, 0.85)';
+        heroBadge.className = 'mb-6 inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/10 px-4 py-1.5 font-mono-code text-[11px] font-semibold text-sky-200 transition-all duration-500';
+        heroBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-sky-300"></span><span>[제1계층 백설의 대륙 · 프롤로그 기록]</span>';
+        tapeStatus.textContent = 'REC / PLAY · 00:00 — 눈보라 속 미확인 잡음 재생 중';
+
+        cut2Frame.classList.remove('border-sky-400/50', 'shadow-sky-500/20');
+        cut2Frame.classList.add('border-white/10');
+        cut2Label.textContent = '어머니의 산화';
+        cut2Label.className = 'text-slate-500 transition-colors';
+        cut2ObsBadge.classList.add('hidden');
+        cut2ObsBadge.classList.remove('inline-flex');
+        cut2Quote.className = 'font-serif-kr text-base leading-relaxed text-slate-100 transition-all duration-500 sm:text-xl';
+        cut2Quote.innerHTML = '“네가 살아갈 세상이 무너지지 않도록—<br class="sm:hidden" /> 어미는 기꺼이 하늘이 되마.”';
+        cut2Sub.className = 'mt-2.5 text-xs text-slate-400 transition-all duration-500 sm:text-sm';
+        cut2Sub.textContent = '순백의 빛과 눈송이가 되어 흩어진 날개는, 그날 밤 대륙 전체를 덮는 차가운 지붕이 되었다.';
+        cut2InlineText.textContent = '시선 너머의 기록 확인하기 (외신 관측)';
+        cut6OuterLog.classList.add('hidden');
+      } else {
+        btnOuter.className = 'flex items-center gap-1 rounded-full bg-indigo-400 px-2.5 py-1.5 text-slate-950 shadow-[0_0_15px_rgba(129,140,248,0.5)] transition-all';
+        btnStory.className = 'flex items-center gap-1 rounded-full px-2.5 py-1.5 text-slate-400 transition-all hover:text-sky-300';
+        navbar.style.backgroundColor = 'rgba(2, 4, 10, 0.92)';
+        heroBadge.className = 'mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/45 bg-indigo-500/15 px-4 py-1.5 font-mono-code text-[11px] font-semibold text-indigo-200 transition-all duration-500';
+        heroBadge.innerHTML = '<span class="h-2 w-2 animate-pulse rounded-full bg-sky-300"></span><span>[제1계층 관측 로그 · 제4의 벽 시선 교차 감지]</span>';
+        tapeStatus.textContent = 'OVERRIDE · TAPE #00 — 관측자 시선 동기화 완료';
+
+        cut2Frame.classList.remove('border-white/10');
+        cut2Frame.classList.add('border-sky-400/50', 'shadow-sky-500/20');
+        cut2Label.textContent = '시선 교차 · 4TH WALL';
+        cut2Label.className = 'text-sky-300 transition-colors';
+        cut2ObsBadge.classList.remove('hidden');
+        cut2ObsBadge.classList.add('inline-flex');
+        cut2Quote.className = 'font-serif-kr text-base font-semibold leading-relaxed text-sky-200 drop-shadow-[0_0_12px_rgba(56,189,248,0.35)] transition-all duration-500 sm:text-xl';
+        cut2Quote.innerHTML = '“……보고 있군, 다음의 관측자여.<br />따로 청할 것은 없단다. 그저 눈을 떼지 말아 다오.”';
+        cut2Sub.className = 'mt-2.5 font-mono-code text-[11px] text-sky-300/80 transition-all duration-500';
+        cut2Sub.textContent = '[기록 이상 감지: 산화 직전의 피관측체가 화면 너머 외부 관측자를 정확히 인지함]';
+        cut2InlineText.textContent = '원래 전승 기록으로 되돌리기';
+        cut6OuterLog.classList.remove('hidden');
+      }
+
+      renderCast();
+    }
+
+    document.getElementById('mode-btn-story').addEventListener('click', () => setMode('story'));
+    document.getElementById('mode-btn-outer').addEventListener('click', () => setMode('outer'));
+    document.getElementById('cut2-inline-toggle').addEventListener('click', () => {
+      setMode(currentMode === 'story' ? 'outer' : 'story');
+    });
+
+    renderCast();
+
+    /* ------------------------------------------------------------
+       3. 스크롤 페이드인 옵저버
+       ------------------------------------------------------------ */
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+
+    document.querySelectorAll('.story-cut').forEach((el) => observer.observe(el));
+
+    /* ------------------------------------------------------------
+       4. 경량 눈발 파티클 캔버스
+       ------------------------------------------------------------ */
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(75, Math.floor(window.innerWidth / 18));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.7,
+        vy: Math.random() * 0.8 + 0.35,
+        vx: (Math.random() - 0.5) * 0.45,
+        alpha: Math.random() * 0.55 + 0.2,
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isOuter = currentMode === 'outer';
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = isOuter
+          ? `rgba(125, 211, 252, ${f.alpha * 0.85})`
+          : `rgba(226, 238, 255, ${f.alpha})`;
+        ctx.fill();
+
+        f.y += isOuter ? f.vy * 0.65 : f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.01) * 0.15;
+
+        if (f.y > canvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = canvas.width + 5;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawSnow();
+  </script>
+</body>
+</html>
